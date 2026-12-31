@@ -15,5 +15,5 @@ LEFT JOIN link_nobellaureates ln
     ON p.paperid = ln.paperid
 
 /* ===== 过滤条件 ===== */
-WHERE p.paperid LIKE 'W423590139%'
-  AND p.citation_count <= 3;
+WHERE p.paperid LIKE 'W207970%'
+  AND p.citation_count <= 100;

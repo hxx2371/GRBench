@@ -1,8 +1,3 @@
-DELETE FROM PaperReferences r
-WHERE EXISTS (
-        SELECT 1
-        FROM grbench_update2_edges e
-        WHERE
-            e.citing_paperid = r.citing_paperid
-            AND e.cited_paperid = r.cited_paperid
-    );
+DELETE FROM PaperReferences
+WHERE citing_paperid IN (SELECT paperid FROM grbench_update1_papers)
+   OR cited_paperid IN (SELECT paperid FROM grbench_update1_papers);

@@ -13,5 +13,5 @@ JOIN affl_assoc_affl af3
     ON inst2.institutionid = af3.institution_id
 JOIN Affiliations inst3
     ON af3.associated_institution_id = inst3.institutionid
-WHERE inst0.institutionid LIKE 'I42101230%'
-  AND inst2.h_index >= 1500;
+WHERE inst0.institutionid LIKE 'I280287%'
+  AND inst0.h_index >= 200;

@@ -11,19 +11,20 @@ FROM
           -[r2:PaperReferences]->(p6:Papers)
           -[r3:PaperReferences]->(p3:Papers)
     WHERE p1.paperid='W2122344208'
-    AND p3.citation_count<5
+    AND p3.citation_count<10
     RETURN
         p1.paperid AS p1,
         p3.paperid AS p3
 ) p123
 LEFT JOIN
 (
-    MATCH  (p4 : Papers)-[ln : PaperFields]->(n : Fields)
+    MATCH  (p2 : Papers)-[ln : PaperFields]->(n : Fields)
     RETURN
-        n.fieldid AS fieldid,
-        p4.paperid AS p4
+        p2.paperid            AS paper_id,
+        
+        n.fieldid AS fieldid
 ) pf
-ON REPLACE((p123.p3)::text, '"', '') = REPLACE((pf.p4)::text, '"', '')
+ON REPLACE((p123.p3)::text, '"', '') = REPLACE((pf.paper_id)::text, '"', '')
 
 
 LEFT JOIN
@@ -33,7 +34,7 @@ LEFT JOIN
         p4.paperid    AS p4,
         n.newsfeed_id AS newsfeed
 ) nf
-ON REPLACE((p123.p1)::text, '"', '') = REPLACE((nf.p4)::text, '"', '')
+ON REPLACE((p123.p3)::text, '"', '') = REPLACE((nf.p4)::text, '"', '')
 
 
 LEFT JOIN papersources ps

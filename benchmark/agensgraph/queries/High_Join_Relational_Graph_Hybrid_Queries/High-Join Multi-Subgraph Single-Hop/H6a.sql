@@ -6,8 +6,8 @@ SELECT
     MIN(lp.patent) AS minPatent
 FROM
 (
-    MATCH (p1:Papers)-[r1:PaperReferences]->(p3:Papers)
-    WHERE p1.paperid='W4211259235'
+    MATCH (p1:Papers)-[r3:PaperReferences]->(p3:Papers)
+    WHERE p1.paperid='W2988480377'
     AND p3.citation_count<150
     RETURN
         p1.paperid AS p1,

@@ -29,7 +29,7 @@ INNER JOIN Papers p4
 
 
 /* ===== Authors (对应 GRAPH_TABLE ap) ===== */
-LEFT JOIN Papers_to_Authors ap
+LEFT JOIN Authors_Paper ap
     ON p4.paperid = ap.paperid
 
 LEFT JOIN Authors_Gender ag

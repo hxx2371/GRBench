@@ -1,27 +1,25 @@
-var cursor = db._query(`
-  LET startPaper = "Papers/W4211259235"
+const cursor = db._query(`
+  LET startPaper = "Papers/W2988480377"
   LET start = DOCUMENT(startPaper)
+  FILTER start != null
 
   // ---------- g_ref ----------
   LET g_ref = (
     FOR e IN PaperReferences
-      FILTER e._from == startPaper
+      FILTER e._from != null AND startPaper != null AND e._from == startPaper
 
       LET ref = DOCUMENT(e._to)
+      FILTER ref != null
 
-      FILTER ref.citation_count < 150
+      FILTER ref.citation_count != null AND ref.citation_count < 150
 
       RETURN {
-        p1: start._key,
-        p3: ref._key
+        p1: start.paperid,
+        p3: ref.paperid
       }
   )
 
-  FOR r IN (
-    LENGTH(g_ref) > 0
-      ? g_ref
-      : [{ p1: start._key, p3: null }]
-  )
+  FOR r IN g_ref
 
     // ---------- LEFT JOIN link_newsfeed ----------
     LET nfs = (
@@ -29,6 +27,7 @@ var cursor = db._query(`
         FILTER e._from == CONCAT("Papers/", r.p1)
 
         LET n = DOCUMENT(e._to)
+        FILTER n != null
 
         RETURN n.newsfeed_id
     )
@@ -36,28 +35,28 @@ var cursor = db._query(`
     // ---------- LEFT JOIN papersources ----------
     LET pss = (
       FOR ps IN papersources
-        FILTER ps.paperid == r.p1
+        FILTER ps.paperid != null AND r.p1 != null AND ps.paperid == r.p1
         RETURN ps.sourceid
     )
 
     // ---------- LEFT JOIN sources ----------
     LET ss = (
       FOR s IN sources
-        FILTER s.sourceid IN pss
+        FILTER s.sourceid != null AND s.sourceid IN pss
         RETURN s.sourceid
     )
 
     // ---------- LEFT JOIN Nobel ----------
     LET lns = (
       FOR ln IN link_nobellaureates
-        FILTER ln.paperid == r.p1
+        FILTER ln.paperid != null AND r.p1 != null AND ln.paperid == r.p1
         RETURN ln.laureate_id
     )
 
     // ---------- LEFT JOIN patents ----------
     LET lps = (
       FOR lp IN link_patents
-        FILTER lp.paperid == r.p1
+        FILTER lp.paperid != null AND r.p1 != null AND lp.paperid == r.p1
         RETURN lp.patent
     )
 
@@ -81,8 +80,10 @@ var cursor = db._query(`
               minNobel,
               minPatent
             }
-`);
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));
 
-var result = cursor.toArray();
 
-print(JSON.stringify(result, null, 2));

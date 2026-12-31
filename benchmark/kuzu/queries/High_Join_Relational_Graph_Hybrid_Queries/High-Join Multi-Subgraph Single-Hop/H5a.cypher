@@ -1,6 +1,6 @@
 MATCH (p:Papers)
 MATCH (p)-[r1:PaperReferences]->(ref:Papers)
-WHERE p.paperid = 'W4211259235' AND ref.citation_count < 150
+WHERE p.paperid STARTS WITH 'W120414' AND p.citation_count <= 100
 OPTIONAL MATCH (lnsf:link_nsf) WHERE lnsf.paperid = p.paperid
 OPTIONAL MATCH (nsf:nsf_metadata) WHERE nsf.award_id = lnsf.award_id
 OPTIONAL MATCH (ref)-[ps:papersources]->(s:Sources)

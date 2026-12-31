@@ -25,12 +25,12 @@ LEFT JOIN sources s
 
 /* ===== Nobel / Patent ===== */
 LEFT JOIN hit_papers_level1 h1
-  ON pn.paperid = h1.paperid
+  ON p.paperid = h1.paperid
 LEFT JOIN link_patents lp
     ON p.paperid = lp.paperid
 
 
 /* ===== filters ===== */
 WHERE
-    p.paperid LIKE 'W423590139%'
-    AND p.citation_count <= 1;
+    p.paperid LIKE 'W212604%'
+    AND p.citation_count <= 1000;

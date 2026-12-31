@@ -1,7 +1,7 @@
 MATCH (p:Papers)
 MATCH (lct:link_clinicaltrials)
 MATCH (cm:clinicaltrials_metadata)
-WHERE p.paperid STARTS WITH 'W423590139' AND p.citation_count = 1 AND lct.paperid = p.paperid AND cm.nct_id = lct.nct_id
+WHERE p.paperid STARTS WITH 'W212604' AND p.citation_count <= 600 AND lct.paperid = p.paperid AND cm.nct_id = lct.nct_id
 OPTIONAL MATCH (p)-[ps:papersources]->(s:Sources)
 OPTIONAL MATCH (h1:hit_papers_level1) WHERE h1.paperid = p.paperid
 OPTIONAL MATCH (lp:link_patents) WHERE lp.paperid = p.paperid

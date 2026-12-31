@@ -21,7 +21,7 @@ INNER JOIN PaperReferences r3
     ON p3.paperid = r3.citing_paperid
 INNER JOIN Papers cited
     ON r3.cited_paperid = cited.paperid
-    AND cited.citation_count < 5
+    AND cited.citation_count < 10
 
 /* ===== 修正点：补回 field mapping ===== */
 LEFT JOIN hit_papers_level0 h0

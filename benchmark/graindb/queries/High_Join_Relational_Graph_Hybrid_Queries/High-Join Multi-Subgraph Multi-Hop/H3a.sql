@@ -1,4 +1,4 @@
-SELECT
+SELECT 
     MIN(t.p3) AS minPaper,
     MIN(pf.fieldid) AS fieldid,
     MIN(nf.newsfeed) AS newsfeed,
@@ -7,7 +7,7 @@ SELECT
     MIN(lp.patent) AS minPatent
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p1.paperid AS p1,
       p3.paperid AS p3
   FROM (p1:Papers)-[r1:PaperReferences*3..3]->(p3:Papers)
@@ -17,21 +17,24 @@ FROM
 
 LEFT JOIN
 (
-  SELECT DISTINCT
-      p.paperid,
-      n.fieldid
-  FROM (p:Papers)-[pf:PaperFields]->(n:Fields)
-) pf
-ON t.p3 = pf.paperid
-
-LEFT JOIN
-(
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid,
       n.newsfeed_id AS newsfeed
   FROM (p:Papers)-[nf:link_newsfeed]->(n:Newsfeed_Metadata)
+  
 ) nf
-ON t.p1 = nf.paperid
+ON t.p3 = nf.paperid
+
+LEFT JOIN
+(
+  SELECT DISTINCT 
+      p.paperid,
+      n.fieldid
+  FROM (p:Papers)-[pf:PaperFields]->(n:Fields)
+  
+) pf
+ON t.p3 = pf.paperid
+
 
 LEFT JOIN papersources ps
   ON t.p1 = ps.paperid

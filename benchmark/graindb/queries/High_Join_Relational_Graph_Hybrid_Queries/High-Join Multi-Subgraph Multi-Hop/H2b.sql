@@ -7,7 +7,7 @@ SELECT
     MIN(ad.authorid) AS minAuthorid2
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid,
       ref.paperid AS ref_paperid,
       ref.citation_count
@@ -18,16 +18,17 @@ FROM
 
 LEFT JOIN
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid,
-      n.award_id
+      nsf.award_id
   FROM (p:Papers)-[e2:Link_NSF]->(nsf:NSF_Metadata)
+  
 ) t1
 ON t.paperid = t1.paperid
 
 LEFT JOIN
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid,
       a.authorid
   FROM (p:Papers)-[pa:Papers_to_Authors]->(a:Authors_Gender)
@@ -41,8 +42,8 @@ LEFT JOIN papersources ps
 LEFT JOIN sources s
   ON ps.sourceid = s.sourceid
 
-LEFT JOIN link_patents lp
-  ON t.paperid = lp.paperid
-
 LEFT JOIN author_details ad
-  ON t2.authorid = ad.authorid;
+  ON t2.authorid = ad.authorid
+
+LEFT JOIN link_patents lp
+  ON t.paperid = lp.paperid;

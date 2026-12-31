@@ -18,7 +18,7 @@ JOIN Papers p3
     ON r3.cited_paperid = p3.paperid
 
 /* ===== author ===== */
-LEFT JOIN Papers_to_Authors ap
+LEFT JOIN Authors_Paper ap
     ON p1.paperid = ap.paperid
 LEFT JOIN Authors_Gender a
     ON ap.authorid = a.authorid
@@ -29,6 +29,6 @@ LEFT JOIN Link_Newsfeed ln
 LEFT JOIN Newsfeed_Metadata n
     ON ln.newsfeed_id = n.newsfeed_id
 
-WHERE p1.paperid = 'W4235901390'
-AND p1.citation_count<5
+WHERE p1.paperid = 'W1892612617'
+AND p3.citation_count<150
 ;

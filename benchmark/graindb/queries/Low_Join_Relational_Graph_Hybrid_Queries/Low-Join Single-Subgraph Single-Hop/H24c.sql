@@ -1,13 +1,13 @@
-SELECT
+SELECT 
     MIN(t.paperid) AS cited_paperid,
     MIN(ln.laureate_id) AS minNobel
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid
-  FROM (p IS Papers)-[pr IS Link_ClinicalTrials]->(n IS clinicaltrials_metadata)
-  WHERE p.paperid LIKE 'W423590139%'
-    AND p.citation_count = 1
+  FROM (p : Papers)-[pr : Link_ClinicalTrials]->(n : clinicaltrials_metadata)
+  WHERE p.paperid LIKE 'W212604%'
+    AND p.citation_count <= 600
 ) t
 
 LEFT JOIN link_nobellaureates ln

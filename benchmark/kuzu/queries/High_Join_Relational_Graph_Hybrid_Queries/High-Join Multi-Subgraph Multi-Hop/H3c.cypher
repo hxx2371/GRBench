@@ -2,7 +2,7 @@ MATCH (p1:Papers)
 MATCH (p1)-[r1:PaperReferences]->(p2:Papers)
 MATCH (p2)-[r2:PaperReferences]->(p3:Papers)
 MATCH (p3)-[r3:PaperReferences]->(p4:Papers)
-WHERE p1.paperid = 'W2122344208' AND p4.citation_count < 5
+WHERE p1.paperid = 'W2122344208' AND p4.citation_count < 10
 OPTIONAL MATCH (p4)-[pf:PaperFields]->(f:Fields)
 OPTIONAL MATCH (lnf:link_newsfeed) WHERE lnf.paperid = p4.paperid
 OPTIONAL MATCH (nm:newsfeed_metadata) WHERE nm.newsfeed_id = lnf.newsfeed_id

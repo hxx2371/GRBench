@@ -16,8 +16,8 @@ FROM
 
 
 LEFT JOIN link_nobellaureates ln
-  ON REPLACE((pr.paperid)::text, '"', '') = ln.paperid
+  ON REPLACE((pr.cited_paperid)::text, '"', '') = ln.paperid
 
 
 LEFT JOIN link_patents lp
-  ON REPLACE((pr.cited_paperid)::text, '"', '') = lp.paperid;
+  ON REPLACE((pr.paperid)::text, '"', '') = lp.paperid;

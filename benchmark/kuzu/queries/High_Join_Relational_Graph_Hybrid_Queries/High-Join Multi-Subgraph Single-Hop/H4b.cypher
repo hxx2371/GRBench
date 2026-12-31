@@ -1,6 +1,6 @@
 MATCH (p:Papers)
 MATCH (p)-[r1:PaperReferences]->(ref:Papers)
-WHERE p.paperid = 'W4211259235' AND ref.citation_count < 80
+WHERE p.paperid = 'W2006679046' AND ref.citation_count < 80
 OPTIONAL MATCH (ag:Authors_Gender)-[ap:Authors_Paper]->(p) WHERE ag.h_index > 30
 OPTIONAL MATCH (ref)-[ps:papersources]->(s:Sources)
 OPTIONAL MATCH (ln:link_nobellaureates) WHERE ln.paperid = p.paperid

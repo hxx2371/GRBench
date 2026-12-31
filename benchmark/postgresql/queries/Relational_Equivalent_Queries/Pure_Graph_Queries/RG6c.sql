@@ -4,6 +4,6 @@ FROM Papers p
 JOIN Link_NSF ln
     ON p.paperid = ln.paperid
 JOIN NSF_Metadata n
-    ON ln.paperid = n.paperid
-WHERE p.paperid LIKE 'W423590139%'
-  AND p.citation_count=1;
+    ON ln.award_id = n.award_id
+WHERE p.paperid LIKE 'W207792%'
+  AND p.citation_count<=50;

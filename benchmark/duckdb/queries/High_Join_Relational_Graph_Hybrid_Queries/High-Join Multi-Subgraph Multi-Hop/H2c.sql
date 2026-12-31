@@ -10,13 +10,13 @@ GRAPH_TABLE(
     sciscinet_graph
      MATCH (p4 IS Papers)-[r1 IS PaperReferences]->(p5 IS Papers)-[r2 IS PaperReferences]->(p6 IS Papers)-[r3 IS PaperReferences]->(ref IS Papers)
     WHERE p4.paperid='W2122344208'
-    AND ref.citation_count<5
+    AND ref.citation_count<10
     COLUMNS(
         p4.paperid AS paper_id,
         ref.paperid AS ref_paper_id,
         ref.citation_count AS citation_count
     )
-
+    
 ) ref
 LEFT JOIN
 GRAPH_TABLE(

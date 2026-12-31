@@ -1,6 +1,6 @@
 MATCH (p:Papers)
 MATCH (p)-[r1:PaperReferences]->(ref:Papers)
-WHERE p.paperid = 'W4211259235' AND ref.citation_count < 150
+WHERE p.paperid = 'W2988480377' AND ref.citation_count < 150
 OPTIONAL MATCH (lnf:link_newsfeed) WHERE lnf.paperid = p.paperid
 OPTIONAL MATCH (nm:newsfeed_metadata) WHERE nm.newsfeed_id = lnf.newsfeed_id
 OPTIONAL MATCH (p)-[ps:papersources]->(s:Sources)

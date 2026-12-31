@@ -8,7 +8,8 @@ GRAPH_TABLE(
     sciscinet_graph
     MATCH (orig IS Papers)-[r1 IS PaperReferences]->(p2 IS Papers)-[r2 IS PaperReferences]->(p3 IS Papers)-[r3 IS PaperReferences]->(cited IS Papers)
     WHERE orig.paperid='W2122344208'
-    AND cited.citation_count<5
+    AND cited.citation_count<10
+    
     COLUMNS (
         orig.paperid AS paperid,
         cited.paperid AS cited_paperid,

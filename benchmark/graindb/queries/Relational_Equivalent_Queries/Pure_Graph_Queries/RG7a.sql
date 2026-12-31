@@ -1,3 +1,4 @@
+
 SELECT
     MIN(p4.paperid)       AS p3,
     MIN(f.fieldid)        AS fieldid
@@ -24,7 +25,7 @@ INNER JOIN PaperReferences r3
     ON p3.paperid = r3.citing_paperid
 INNER JOIN Papers p4
     ON r3.cited_paperid = p4.paperid
-   AND p4.citation_count < 150
+   AND p4.citation_count < 500
 
 
 /* ===== PaperFields ===== */

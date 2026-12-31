@@ -1,6 +1,6 @@
 SELECT
     MIN(p.paperid) AS cited_paperid,
-    MIN(lp.patent) AS minNobel
+    MIN(lp.patent) AS minPatent
 FROM Papers p
 
 /* ===== NSF（必须存在） ===== */
@@ -14,5 +14,5 @@ INNER JOIN NSF_Metadata nsf
 LEFT JOIN link_patents lp
   ON p.paperid = lp.paperid
 /* ===== 过滤条件 ===== */
-WHERE p.paperid LIKE 'W423590139%'
-  AND p.citation_count <= 3;
+WHERE p.paperid LIKE 'W207792%'
+  AND p.citation_count <= 200;

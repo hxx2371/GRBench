@@ -2,7 +2,7 @@ MATCH (p:Papers)
 MATCH (p)-[r1:PaperReferences]->(p1:Papers)
 MATCH (p1)-[r2:PaperReferences]->(p2:Papers)
 MATCH (p2)-[r3:PaperReferences]->(ref:Papers)
-WHERE p.paperid = 'W2122344208' AND ref.citation_count < 5
+WHERE p.paperid = 'W2122344208' AND ref.citation_count < 10
 OPTIONAL MATCH (a:Authors_Gender)-[ap:Authors_Paper]->(p) WHERE a.h_index > 80
 OPTIONAL MATCH (ref)-[cf:contributed_from]->(inst:Affiliations) WHERE CAST(inst.productivity AS DOUBLE) > 10000
 OPTIONAL MATCH (ref)-[ps:papersources]->(s:Sources)

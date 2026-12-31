@@ -16,7 +16,7 @@ GRAPH_TABLE(
         ref.paperid AS ref_paper_id,
         ref.citation_count AS citation_count
     )
-
+    
 ) ref
 LEFT JOIN
 GRAPH_TABLE(

@@ -1,7 +1,7 @@
 SELECT
     $q0[0].v AS cited_paperid,
-    $q1[0].v AS fieldid0,
-    $q2[0].v AS fieldid1,
+    $q1[0].v AS fieldid,
+    $q2[0].v AS fieldid,
     $q3[0].v AS minNobel,
     $q4[0].v AS minPatent
 LET

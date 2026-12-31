@@ -1,42 +1,42 @@
-var cursor = db._query(`
+const cursor = db._query(`
 LET g_ref = (
   FOR v1 IN 1..1 OUTBOUND "Papers/W2122344208" PaperReferences
     FOR v2 IN 1..1 OUTBOUND v1 PaperReferences
       FOR ref IN 1..1 OUTBOUND v2 PaperReferences
-        FILTER ref.citation_count < 150
+        FILTER ref.citation_count != null AND ref.citation_count < 150
         RETURN {
           paperid: "W2122344208",
-          cited_paperid: ref._key
+          cited_paperid: ref.paperid
         }
 )
 
-FOR r IN (LENGTH(g_ref) > 0 ? g_ref : [{ paperid: "W2122344208", cited_paperid: null }])
+FOR r IN g_ref
 
   // ---------- papersources ----------
   LET pss = (
     FOR ps IN papersources
-      FILTER ps.paperid == r.cited_paperid
+      FILTER ps.paperid != null AND r.cited_paperid != null AND ps.paperid == r.cited_paperid
       RETURN ps.sourceid
   )
 
   // ---------- sources ----------
   LET ss = (
     FOR s IN sources
-      FILTER s.sourceid IN pss
+      FILTER s.sourceid != null AND s.sourceid IN pss
       RETURN s.sourceid
   )
 
   // ---------- Nobel ----------
   LET lns = (
     FOR ln IN link_nobellaureates
-      FILTER ln.paperid == r.paperid
+      FILTER ln.paperid != null AND r.paperid != null AND ln.paperid == r.paperid
       RETURN ln.laureate_id
   )
 
   // ---------- patents ----------
   LET lps = (
     FOR lp IN link_patents
-      FILTER lp.paperid == r.paperid
+      FILTER lp.paperid != null AND r.paperid != null AND lp.paperid == r.paperid
       RETURN lp.patent
   )
 
@@ -57,6 +57,8 @@ RETURN {
   minNobel,
   minPatent
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

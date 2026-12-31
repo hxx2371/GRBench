@@ -1,7 +1,7 @@
 MATCH (p:Papers)
 MATCH (lnih:link_nih)
 MATCH (nm:nih_metadata)
-WHERE p.paperid STARTS WITH 'W423590139' AND p.citation_count = 1 AND lnih.paperid = p.paperid AND nm.award_id = lnih.award_id
+WHERE p.paperid STARTS WITH 'W10616' AND p.citation_count <= 250 AND lnih.paperid = p.paperid AND nm.award_id = lnih.award_id
 OPTIONAL MATCH (p)-[ps:papersources]->(s:Sources)
 OPTIONAL MATCH (ln:link_nobellaureates) WHERE ln.paperid = p.paperid
 OPTIONAL MATCH (lp:link_patents) WHERE lp.paperid = p.paperid

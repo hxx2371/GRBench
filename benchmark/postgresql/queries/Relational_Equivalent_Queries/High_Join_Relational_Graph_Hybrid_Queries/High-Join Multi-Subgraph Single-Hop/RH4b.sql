@@ -17,7 +17,7 @@ INNER JOIN Papers ref
 
 
 /* ===== 作者 ===== */
-LEFT JOIN Papers_to_Authors ap
+LEFT JOIN Authors_Paper ap
     ON p.paperid = ap.paperid
 
 LEFT JOIN Authors_Gender ag
@@ -44,4 +44,4 @@ LEFT JOIN author_details ad
 
 
 WHERE
-    p.paperid = 'W4211259235';
+    p.paperid = 'W2006679046';

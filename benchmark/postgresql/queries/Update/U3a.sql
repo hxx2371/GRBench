@@ -1,8 +1,3 @@
-DELETE FROM sciscinet_graph."PaperReferences" e
-WHERE ctid IN (
-  SELECT e.ctid
-  FROM sciscinet_graph."PaperReferences" e
-  JOIN grbench_update2_edges b
-    ON e.start_id = b.start_id
-   AND e.end_id = b.end_id
-);
+DELETE FROM PaperReferences
+WHERE citing_paperid IN (SELECT paperid FROM grbench_update1_papers)
+   OR cited_paperid IN (SELECT paperid FROM grbench_update1_papers);

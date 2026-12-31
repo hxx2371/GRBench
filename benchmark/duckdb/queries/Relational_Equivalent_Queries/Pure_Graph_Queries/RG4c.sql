@@ -11,10 +11,10 @@ JOIN Papers ref
 
 /* ===== NSF（修正 anchor）===== */
 LEFT JOIN Link_NSF ln
-    ON ref.paperid = ln.paperid
+    ON p4.paperid = ln.paperid
 
 LEFT JOIN NSF_Metadata nsf
     ON ln.award_id = nsf.award_id
 
-WHERE p4.paperid LIKE 'W423590139%'
-  AND p4.citation_count = 1;
+WHERE p4.paperid LIKE 'W120414%'
+  AND p4.citation_count <= 25;

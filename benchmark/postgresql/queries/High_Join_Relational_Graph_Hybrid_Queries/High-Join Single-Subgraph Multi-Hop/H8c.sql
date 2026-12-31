@@ -1,26 +1,31 @@
 SELECT
-    MIN(pr.paperid::text)            AS cited_paperid,
-    MIN(h0.fieldid::text) AS fieldid0,
-    MIN(h1.fieldid::text) AS fieldid1,
-    MIN(ln.laureate_id::text) AS minNobel,
-    MIN(lp.patent::text) AS minPatent
+    MIN(pr.paperid)            AS cited_paperid,
+    MIN(h0.fieldid) AS fieldid,
+    MIN(h1.fieldid) AS fieldid,
+    MIN(ln.laureate_id) AS minNobel,
+    MIN(lp.patent) AS minPatent
 FROM
-
-cypher('sciscinet_graph', $$
-    MATCH (orig:Papers)-[:PaperReferences]->(p2:Papers)
-          -[:PaperReferences]->(p3:Papers)
-          -[:PaperReferences]->(cited:Papers)
-    WHERE orig.paperid = 'W2122344208'
-    AND toInteger(cited.citation_count) < 5
-    RETURN orig.paperid,cited.paperid
-$$) AS pr(paperid agtype,cited_paperid agtype)
+GRAPH_TABLE(
+    sciscinet_graph
+   MATCH (orig IS Papers)-[r1 IS PaperReferences]->(p2 IS Papers)-[r2 IS PaperReferences]->(p3 IS Papers)-[r3 IS PaperReferences]->(cited IS Papers)
+   WHERE orig.paperid='W2122344208'
+    AND cited.citation_count<10
+    
+    COLUMNS (
+         orig.paperid AS paperid,
+        cited.paperid AS cited_paperid,
+        cited.citation_count AS citation_count
+    )
+) pr
 
 LEFT JOIN hit_papers_level0 h0
-  ON pr.paperid::text = h0.paperid
+  ON pr.paperid = h0.paperid
+
 LEFT JOIN hit_papers_level1 h1
-  ON pr.paperid::text = h1.paperid
+  ON pr.paperid = h1.paperid
+
 LEFT JOIN link_nobellaureates ln
-  ON pr.cited_paperid::text = ln.paperid
+  ON pr.cited_paperid = ln.paperid
 
 LEFT JOIN link_patents lp
-  ON pr.cited_paperid::text = lp.paperid;
+  ON pr.cited_paperid = lp.paperid;

@@ -1,42 +1,44 @@
-
 SELECT
-    MIN(g_ref.paperid::text) AS minPaper,
-    MIN(g_ap.authorid::text) AS minAuthor,
-    MIN(g_cf.paperid::text) AS minAff,
-    MIN(s.sourceid::text) AS minSource,
-    MIN(ln.laureate_id::text) AS minNobel,
-    MIN(ad.display_name::text) AS mindisplay_name
+    MIN(g_ref.paperid) AS minPaper,
+    MIN(g_ap.authorid) AS minAuthor,
+    MIN(g_cf.paperid) AS minAff,
+    MIN(s.sourceid) AS minSource,
+    MIN(ln.laureate_id) AS minNobel,
+    MIN(ad.authorid) AS minPatent
 FROM
-cypher('sciscinet_graph', $$
-    MATCH (p:Papers)-[:PaperReferences]->(p1:Papers)
-          -[:PaperReferences]->(p2:Papers)
-          -[:PaperReferences]->(ref:Papers)
-    WHERE p.paperid = 'W2122344208'
-    AND toInteger(ref.citation_count) < 150
-    RETURN p.paperid, ref.paperid
-$$) AS g_ref(paperid agtype, ref_paperid agtype)
+GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (p IS Papers)-[r1 IS PaperReferences]->(p1 IS Papers)-[r2 IS PaperReferences]->(p2 IS Papers)-[r3 IS PaperReferences]->(ref IS Papers)
+    COLUMNS (
+        p.paperid  AS paperid,
+        ref.paperid AS ref_paperid,
+        ref.citation_count AS citation_count
+    )
+) g_ref
+LEFT JOIN GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (a IS Authors_Gender)-[ap IS Authors_Paper]->(p IS Papers)
+    COLUMNS (
+        a.authorid     AS authorid,
+        p.paperid      AS paperid
+    )
+) g_ap
+ON g_ap.paperid = g_ref.paperid
 
-LEFT JOIN
-cypher('sciscinet_graph', $$
-    MATCH (a:Authors_Gender)-[:Authors_Paper]->(p:Papers)
-    WHERE toInteger(a.h_index)>10
-    RETURN a.authorid, p.paperid
-$$) AS g_ap(authorid agtype, paperid agtype)
-ON g_ap.paperid::text = g_ref.paperid::text
-
-LEFT JOIN
-cypher('sciscinet_graph', $$
-    MATCH (p:Papers)-[:contributed_from]->(inst:Affiliations)
-    WHERE toInteger(inst.productivity)>1000
-    RETURN p.paperid
-$$) AS g_cf(paperid agtype)
-ON g_ref.ref_paperid::text = g_cf.paperid::text
-
+LEFT JOIN GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (p IS Papers)-[cf IS contributed_from]->(inst IS Affiliations)
+    COLUMNS(
+        p.paperid          AS paperid,
+        inst.institutionid AS institutionid
+    )
+) g_cf
+ON g_ref.ref_paperid = g_cf.paperid
 LEFT JOIN papersources ps
-  ON g_ref.ref_paperid::text = ps.paperid
+  ON g_ref.ref_paperid = ps.paperid
 LEFT JOIN sources s
   ON ps.sourceid = s.sourceid
 LEFT JOIN link_nobellaureates ln
-  ON g_ref.paperid::text = ln.paperid
+  ON g_ref.paperid  = ln.paperid
 LEFT JOIN author_details ad
-  ON g_ap.authorid::text = ad.authorid;
+  ON g_ap.authorid = ad.authorid;

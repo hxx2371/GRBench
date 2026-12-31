@@ -1,39 +1,39 @@
-db._query(`
+const cursor = db._query(`
 LET startPaper = "Papers/W2122344208"
 LET startId = PARSE_IDENTIFIER(startPaper).key
 
 FOR r1 IN PaperReferences
-  FILTER r1._from == startPaper
+  FILTER r1._from != null AND startPaper != null AND r1._from == startPaper
 
   FOR p1 IN Papers
-    FILTER p1._id == r1._to
+    FILTER p1._id != null AND r1._to != null AND p1._id == r1._to
 
     FOR r2 IN PaperReferences
-      FILTER r2._from == p1._id
+      FILTER r2._from != null AND p1._id != null AND r2._from == p1._id
 
       FOR p2 IN Papers
-        FILTER p2._id == r2._to
+        FILTER p2._id != null AND r2._to != null AND p2._id == r2._to
 
         FOR r3 IN PaperReferences
-          FILTER r3._from == p2._id
+          FILTER r3._from != null AND p2._id != null AND r3._from == p2._id
 
           FOR ref IN Papers
-            FILTER ref._id == r3._to
-            FILTER ref.citation_count < 150
+            FILTER ref._id != null AND r3._to != null AND ref._id == r3._to
+            FILTER ref.citation_count != null AND ref.citation_count < 150
 
-            LET refId = PARSE_IDENTIFIER(ref._id).key
+            LET refId = ref.paperid
 
             // ---------- authors ----------
             LET authors = (
               FOR a IN 1..1 INBOUND startPaper Authors_Paper
-                FILTER a.h_index > 10
-                RETURN a._key
+                
+                RETURN a.authorid
             )
 
             // ---------- aff existence ----------
             LET hasAff = LENGTH(
               FOR aff IN 1..1 OUTBOUND ref contributed_from
-                FILTER aff.productivity > 1000
+                
                 LIMIT 1
                 RETURN 1
             ) > 0
@@ -41,27 +41,27 @@ FOR r1 IN PaperReferences
             // ---------- paper sources ----------
             LET pss = (
               FOR ps IN papersources
-                FILTER ps.paperid == refId
+                FILTER ps.paperid != null AND refId != null AND ps.paperid == refId
                 RETURN ps.sourceid
             )
 
             LET ss = (
               FOR s IN sources
-                FILTER s.sourceid IN pss
+                FILTER s.sourceid != null AND s.sourceid IN pss
                 RETURN s.sourceid
             )
 
             // ---------- nobel links ----------
             LET lns = (
               FOR ln IN link_nobellaureates
-                FILTER ln.paperid == startId
+                FILTER ln.paperid != null AND startId != null AND ln.paperid == startId
                 RETURN ln.laureate_id
             )
 
             // ---------- author details ----------
             LET ads = (
               FOR ad IN author_details
-                FILTER ad.authorid IN authors
+                FILTER ad.authorid != null AND ad.authorid IN authors
                 RETURN ad.authorid
             )
 
@@ -89,4 +89,8 @@ FOR r1 IN PaperReferences
                           minNobel,
                           minPatent
                         }
-`)
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

@@ -8,7 +8,7 @@ FROM
           -[r2:PaperReferences]->(p3:Papers)
           -[r3:PaperReferences]->(cited:Papers)
      WHERE orig.paperid='W2122344208'
-     AND cited.citation_count<5
+     AND cited.citation_count<10
     RETURN
         orig.paperid AS paperid,
         cited.paperid AS cited_paperid
@@ -16,8 +16,8 @@ FROM
 
 
 LEFT JOIN link_nobellaureates ln
-  ON REPLACE((pr.paperid)::text, '"', '') = ln.paperid
+  ON REPLACE((pr.cited_paperid)::text, '"', '') = ln.paperid
 
 
 LEFT JOIN link_patents lp
-  ON REPLACE((pr.cited_paperid)::text, '"', '') = lp.paperid;
+  ON REPLACE((pr.paperid)::text, '"', '') = lp.paperid;

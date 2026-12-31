@@ -1,12 +1,12 @@
-SELECT
-    MIN(t.cited_paperid) AS cited_paperid,
-    MIN(h0.fieldid) AS fieldid0,
-    MIN(h1.fieldid) AS fieldid1,
+SELECT 
+    MIN(t.orig_paperid) AS cited_paperid,
+    MIN(h0.fieldid) AS fieldid,
+    MIN(h1.fieldid) AS fieldid,
     MIN(ln.laureate_id) AS minNobel,
     MIN(lp.patent) AS minPatent
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       orig.paperid AS orig_paperid,
       cited.paperid AS cited_paperid,
       cited.citation_count

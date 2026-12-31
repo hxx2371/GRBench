@@ -1,30 +1,39 @@
 SELECT
-    MIN(g_ref.paperid::text) AS minPaper,
-    MIN(g_ap.authorid::text) AS minAuthor,
-    MIN(s.sourceid::text) AS minSource,
-    MIN(ln.laureate_id::text) AS minNobel,
-    MIN(ad.display_name::text) AS mindisplay_name
+    MIN(g_ref.paperid) AS minPaper,
+    MIN(g_ap.authorid) AS minAuthor,
+    MIN(s.sourceid) AS minSource,
+    MIN(ln.laureate_id) AS minNobel,
+    MIN(ad.authorid) AS minPatent
 FROM
-cypher('sciscinet_graph', $$
-    MATCH (p:Papers) -[:PaperReferences]->(ref:Papers)
-    WHERE p.paperid = 'W4211259235'
-    AND toInteger(ref.citation_count) < 150
-    RETURN p.paperid, ref.paperid
-$$) AS g_ref(paperid agtype, ref_paperid agtype)
-
-LEFT JOIN
-cypher('sciscinet_graph', $$
-    MATCH (a:Authors_Gender)-[:Authors_Paper]->(p:Papers)
+GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (p IS Papers)-[r1 IS PaperReferences]->(ref IS Papers)
+     WHERE p.paperid='W2006679046'
+      AND ref.citation_count<200
+    COLUMNS (
+        p.paperid  AS paperid,
+        ref.paperid AS ref_paperid,
+        ref.citation_count AS citation_count
+    )
+) g_ref
+LEFT JOIN GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (a IS Authors_Gender)-[ap IS Authors_Paper]->(p IS Papers)
     WHERE a.h_index>10
-    RETURN a.authorid, p.paperid
-$$) AS g_ap(authorid agtype, paperid agtype)
-ON g_ap.paperid::text = g_ref.paperid::text
-
+    COLUMNS (
+        a.authorid     AS authorid,
+        p.paperid      AS paperid
+    )
+) g_ap
+ON g_ap.paperid = g_ref.paperid
 LEFT JOIN papersources ps
-  ON g_ref.ref_paperid::text = ps.paperid
+  ON g_ref.ref_paperid = ps.paperid
 LEFT JOIN sources s
   ON ps.sourceid = s.sourceid
 LEFT JOIN link_nobellaureates ln
-  ON g_ref.paperid::text = ln.paperid
+  ON g_ref.paperid  = ln.paperid
 LEFT JOIN author_details ad
-  ON g_ap.authorid::text = ad.authorid;
+  ON g_ap.authorid = ad.authorid;
+
+
+

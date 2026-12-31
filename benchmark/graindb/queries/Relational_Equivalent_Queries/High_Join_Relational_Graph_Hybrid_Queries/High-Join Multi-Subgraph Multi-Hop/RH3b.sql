@@ -1,3 +1,4 @@
+
 SELECT
     MIN(p4.paperid)       AS p3,
     MIN(f.fieldid)        AS fieldid,

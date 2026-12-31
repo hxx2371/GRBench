@@ -1,6 +1,6 @@
 SELECT
     MIN(REPLACE((pr.paperid)::text, '"', '')),
-    MIN(h0.fieldid) AS fieldid0,
+    MIN(hp.fieldid) AS fieldid0,
     MIN(h1.fieldid) AS fieldid1,
     MIN(ln.laureate_id) AS minNobel,
     MIN(lp.patent) AS minPatent
@@ -10,15 +10,15 @@ FROM
           -[r2:PaperReferences]->(p3:Papers)
           -[r3:PaperReferences]->(cited:Papers)
     WHERE orig.paperid='W2122344208'
-    AND cited.citation_count<5
+    AND cited.citation_count<10
     RETURN
        orig.paperid AS paperid,
        cited.paperid AS cited_paperid
 ) pr
 
 
-LEFT JOIN normalized_citations_level0 h0
-  ON REPLACE((pr.paperid)::text, '"', '') = h0.paperid
+LEFT JOIN normalized_citations_level0 hp
+  ON REPLACE((pr.paperid)::text, '"', '') = hp.paperid
 
 
 LEFT JOIN normalized_citations_level1 h1

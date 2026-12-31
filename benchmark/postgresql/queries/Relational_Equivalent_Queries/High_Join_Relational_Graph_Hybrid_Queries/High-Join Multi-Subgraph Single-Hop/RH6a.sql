@@ -44,4 +44,4 @@ LEFT JOIN link_patents lp
 
 
 WHERE
-    p.paperid = 'W4211259235';
+    p.paperid = 'W2988480377';

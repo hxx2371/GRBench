@@ -1,31 +1,43 @@
-var cursor = db._query(`
-LET paths = (
-  FOR p5 IN 1..1 OUTBOUND "Papers/W4235901390" PaperReferences
-    FOR p6 IN 1..1 OUTBOUND p5 PaperReferences
-      FOR p3 IN 1..1 OUTBOUND p6 PaperReferences
-        RETURN { p1: "W4235901390", p3: p3._key }
+const cursor = db._query(`
+LET g_ref = (
+  FOR v1 IN 1..1 OUTBOUND "Papers/W2055114513" PaperReferences
+    FOR v2 IN 1..1 OUTBOUND v1 PaperReferences
+      FOR ref IN 1..1 OUTBOUND v2 PaperReferences
+        
+        RETURN {
+          paperid: "W2055114513",
+          ref_paperid: ref.paperid
+        }
 )
 
-FOR path IN paths
-  LET authors = (
-    FOR a IN 1..1 INBOUND CONCAT("Papers/", path.p1) Authors_Paper
-      RETURN a._key
+FOR r IN g_ref
+
+  // ---------- ap（作者：JOIN ref_paper_id）----------
+  LET aps = (
+    FOR a IN 1..1 INBOUND CONCAT("Papers/", r.paperid) Authors_Paper
+      RETURN a.authorid
   )
-  LET newsfeeds = (
-    FOR n IN 1..1 OUTBOUND CONCAT("Papers/", path.p1) link_newsfeed
-      RETURN n.newsfeed_id
+
+  // ---------- nsf ----------
+  LET nsfs = (
+    FOR aff IN 1..1 OUTBOUND CONCAT("Papers/", r.paperid) link_newsfeed
+      RETURN aff.newsfeed_id
   )
-  FOR author IN (LENGTH(authors) > 0 ? authors : [null])
-    FOR newsfeed IN (LENGTH(newsfeeds) > 0 ? newsfeeds : [null])
-      COLLECT AGGREGATE
-        min_ref_paperid = MIN(path.p3),
-        min_author = MIN(author),
-        min_newsfeed = MIN(newsfeed)
-      RETURN {
-        min_ref_paperid,
-        author: min_author,
-        newsfeed: min_newsfeed
-      }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+  // ---------- LEFT JOIN 展开 ----------
+  FOR a IN (LENGTH(aps) > 0 ? aps : [null])
+    FOR nsf IN (LENGTH(nsfs) > 0 ? nsfs : [null])
+          COLLECT AGGREGATE
+            minPaper = MIN(r.ref_paperid),
+            minAuthor = MIN(a),
+            minNSF = MIN(nsf)
+
+RETURN {
+  minPaper,
+  minAuthor,
+  minNSF
+}
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

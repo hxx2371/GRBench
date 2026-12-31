@@ -1,7 +1,7 @@
 SELECT
     MIN(p.paperid)       AS minPaper,
     MIN(a.authorid)       AS minAuthor,
-    MIN(cf.paperid)       AS minAff,
+    MIN(CASE WHEN inst.institutionid IS NOT NULL THEN cf.paperid END)       AS minAff,
     MIN(s.sourceid)       AS minSource,
     MIN(ln.laureate_id)   AS minNobel,
     MIN(ad.authorid)      AS minPatent

@@ -5,8 +5,8 @@ FROM
 GRAPH_TABLE(
     sciscinet_graph
       MATCH (p IS Papers)-[pr IS Link_ClinicalTrials]->(n IS clinicaltrials_metadata)
-     WHERE p.paperid LIKE 'W423590139%'
-      AND p.citation_count <=3
+    WHERE p.paperid LIKE 'W212604%'
+      AND p.citation_count <=2000
     COLUMNS (
         p.paperid AS paperid
     )

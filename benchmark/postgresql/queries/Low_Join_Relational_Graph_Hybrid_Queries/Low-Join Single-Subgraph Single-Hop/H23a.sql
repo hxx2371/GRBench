@@ -1,14 +1,15 @@
 SELECT
-    MIN(pn.paperid::text)            AS cited_paperid,
-    MIN(lp.patent::text) AS minpatent
+    MIN(pn.paperid)            AS cited_paperid,
+    MIN(lp.patent) AS minPatent
 FROM
-
-cypher('sciscinet_graph', $$
-    MATCH (p:Papers)-[:Link_NSF]->(n:NSF_Metadata)
-    WHERE p.paperid STARTS WITH 'W423590139'
-      AND toInteger(p.citation_count) <= 3
-    RETURN p.paperid
-$$) AS pn(paperid agtype)
-
+GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (p IS Papers)-[pr IS  Link_NSF]->(n IS NSF_Metadata)
+    WHERE p.paperid LIKE 'W207792%'
+      AND p.citation_count <=200
+    COLUMNS (
+        p.paperid AS paperid
+    )
+) pn
 LEFT JOIN link_patents lp
-  ON pn.paperid::text = lp.paperid;
+  ON pn.paperid = lp.paperid;

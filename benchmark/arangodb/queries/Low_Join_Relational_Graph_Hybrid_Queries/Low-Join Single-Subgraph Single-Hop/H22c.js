@@ -1,19 +1,19 @@
-var cursor = db._query(`
+const cursor = db._query(`
 LET g_ref = (
   FOR p IN Papers
-    FILTER STARTS_WITH(p.paperid, "W423590139")
-      AND p.citation_count ==1
+    FILTER STARTS_WITH(p.paperid, "W10616") 
+      AND p.citation_count != null AND p.citation_count <= 250
     FOR n IN 1..1 OUTBOUND p Link_NIH
-      RETURN { paperid: p._key }
+      RETURN { paperid: p.paperid }
 )
 
 // 保证 SQL 的 MIN 行为（至少一行）
-FOR r IN (LENGTH(g_ref) > 0 ? g_ref : [{ paperid: null }])
+FOR r IN g_ref
 
   // ---------- LEFT JOIN ----------
   LET lns = (
     FOR ln IN link_nobellaureates
-      FILTER ln.paperid == r.paperid
+      FILTER ln.paperid != null AND r.paperid != null AND ln.paperid == r.paperid
       RETURN ln.laureate_id
   )
 
@@ -28,6 +28,8 @@ RETURN {
   cited_paperid,
   minNobel
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

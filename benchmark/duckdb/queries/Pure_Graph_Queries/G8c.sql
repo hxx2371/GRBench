@@ -5,10 +5,9 @@ SELECT
 FROM
 GRAPH_TABLE(
     sciscinet_graph
-   MATCH (p1 IS Papers)-[r1 IS PaperReferences]->(p5 IS Papers)-[r2 IS PaperReferences]->(p6 IS Papers)-[r3 IS PaperReferences]->(p3 IS Papers)
-     WHERE p1.paperid='W4235901390'
-       AND p6.citation_count<5
-
+    MATCH (p1 IS Papers)-[r1 IS PaperReferences]->(p5 IS Papers)-[r2 IS PaperReferences]->(p6 IS Papers)-[r3 IS PaperReferences]->(p3 IS Papers)
+    WHERE p1.paperid='W2055114513'
+    AND p3.citation_count<150
     COLUMNS(
         p1.paperid AS p1,
         p3.paperid AS p3

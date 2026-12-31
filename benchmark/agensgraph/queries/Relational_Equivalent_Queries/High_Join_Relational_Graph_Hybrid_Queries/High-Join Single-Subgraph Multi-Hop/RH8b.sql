@@ -1,7 +1,7 @@
 SELECT
     MIN(p1.paperid)      AS cited_paperid,   -- 对应 pr.paperid (orig)
-    MIN(h0.fieldid)      AS fieldid0,
-    MIN(h1.fieldid)      AS fieldid1,
+    MIN(h0.fieldid)      AS fieldid,
+    MIN(h1.fieldid)      AS fieldid,
     MIN(ln.laureate_id)  AS minNobel,
     MIN(lp.patent)       AS minPatent
 

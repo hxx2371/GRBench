@@ -46,3 +46,5 @@ LEFT JOIN link_nobellaureates ln
   ON g_ref.paperid  = ln.paperid
 LEFT JOIN author_details ad
   ON g_ap.authorid = ad.authorid;
+
+

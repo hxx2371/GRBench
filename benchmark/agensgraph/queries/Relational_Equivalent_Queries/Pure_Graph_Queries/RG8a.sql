@@ -29,4 +29,4 @@ LEFT JOIN Link_Newsfeed ln
 LEFT JOIN Newsfeed_Metadata n
     ON ln.newsfeed_id = n.newsfeed_id
 
-WHERE p1.paperid = 'W4235901390';
+WHERE p1.paperid = 'W2055114513';

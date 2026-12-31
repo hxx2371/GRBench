@@ -8,8 +8,8 @@ FROM
 GRAPH_TABLE(
     sciscinet_graph
     MATCH (p IS Papers)-[r1 IS PaperReferences]->(ref IS Papers)
-     WHERE p.paperid='W4211259235'
-      AND ref.citation_count<5
+    WHERE p.paperid='W2006679046'
+      AND ref.citation_count<80
     COLUMNS (
         p.paperid  AS paperid,
         ref.paperid AS ref_paperid,

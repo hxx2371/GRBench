@@ -1,7 +1,7 @@
 SELECT
     MIN(p.paperid)      AS minPaper,
     MIN(a.authorid)       AS minAuthor,
-    MIN(cf.paperid)       AS minAff,
+    MIN(CASE WHEN inst.institutionid IS NOT NULL THEN cf.paperid END)       AS minAff,
     MIN(s.sourceid)       AS minSource,
     MIN(ln.laureate_id)   AS minNobel,
     MIN(ad.authorid)      AS minPatent
@@ -22,19 +22,19 @@ FROM
         ON p2.paperid = r3.citing_paperid
     INNER JOIN Papers ref
         ON r3.cited_paperid = ref.paperid
-       AND ref.citation_count < 150
+       
 
-    LEFT JOIN Papers_to_Authors ap
+    LEFT JOIN Authors_Paper ap
         ON p.paperid = ap.paperid
     LEFT JOIN Authors_Gender a
         ON ap.authorid = a.authorid
-       AND a.h_index > 10
+       
 
     LEFT JOIN contributed_from cf
         ON ref.paperid = cf.paperid
     LEFT JOIN Affiliations inst
         ON cf.institution_id = inst.institutionid
-       AND inst.productivity > 1000
+       
 
     LEFT JOIN papersources ps
         ON ref.paperid = ps.paperid
@@ -47,5 +47,4 @@ FROM
     LEFT JOIN author_details ad
         ON a.authorid = ad.authorid
 
-WHERE
-    p.paperid = 'W2122344208';
+;

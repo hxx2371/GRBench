@@ -1,24 +1,25 @@
-var cursor = db._query(`
+const cursor = db._query(`
 LET g_ref = (
   FOR p IN Papers
-    FILTER STARTS_WITH(p.paperid, "W423590139")
-      AND p.citation_count ==1
+    FILTER STARTS_WITH(p.paperid, "W10616") 
+      AND p.citation_count != null AND p.citation_count <= 250
 
     // 原 OUTBOUND 遍历 Link_NIH 展开为 _from/_to
     FOR edge IN Link_NIH
-      FILTER edge._from == p._id
+      FILTER edge._from != null AND p._id != null AND edge._from == p._id
       LET n = DOCUMENT(edge._to)
+      FILTER n != null
 
-    RETURN { paperid: p._key }
+    RETURN { paperid: p.paperid }
 )
 
 // 保证至少返回一行（模拟 SQL LEFT JOIN）
-FOR r IN (LENGTH(g_ref) > 0 ? g_ref : [{ paperid: null }])
+FOR r IN g_ref
 
   // LEFT JOIN link_nobellaureates（不变）
   LET lns = (
     FOR ln IN link_nobellaureates
-      FILTER ln.paperid == r.paperid
+      FILTER ln.paperid != null AND r.paperid != null AND ln.paperid == r.paperid
       RETURN ln.laureate_id
   )
 
@@ -33,6 +34,8 @@ RETURN {
   cited_paperid,
   minNobel
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

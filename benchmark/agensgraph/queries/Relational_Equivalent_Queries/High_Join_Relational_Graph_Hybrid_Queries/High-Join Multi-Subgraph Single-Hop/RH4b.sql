@@ -44,4 +44,4 @@ LEFT JOIN author_details ad
 
 
 WHERE
-    p.paperid = 'W4211259235';
+    p.paperid = 'W2006679046';

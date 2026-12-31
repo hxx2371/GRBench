@@ -9,7 +9,7 @@ FROM
           -[r2:PaperReferences]->(p3:Papers)
           -[r3:PaperReferences]->(cited:Papers)
      WHERE orig.paperid='W2122344208'
-     AND cited.citation_count<5
+     AND cited.citation_count<10
     RETURN
         orig.paperid AS paperid,
         cited.paperid AS cited_paperid

@@ -2,7 +2,7 @@ MATCH (p1:Papers)
 MATCH (p1)-[r1:PaperReferences]->(p2:Papers)
 MATCH (p2)-[r2:PaperReferences]->(p3:Papers)
 MATCH (p3)-[r3:PaperReferences]->(p4:Papers)
-WHERE p1.paperid = 'W2122344208' AND p4.citation_count < 5
+WHERE p1.paperid = 'W2122344208' AND p4.citation_count < 10
 OPTIONAL MATCH (hp:normalized_citations_level0) WHERE hp.paperid = p1.paperid
 OPTIONAL MATCH (h1:normalized_citations_level1) WHERE h1.paperid = p1.paperid
 OPTIONAL MATCH (ln:link_nobellaureates) WHERE ln.paperid = p4.paperid

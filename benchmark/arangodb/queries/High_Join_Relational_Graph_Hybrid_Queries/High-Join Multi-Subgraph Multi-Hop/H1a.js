@@ -1,25 +1,25 @@
-var cursor =db._query(`
+const cursor = db._query(`
 LET startPaper = "Papers/W2122344208"
 LET startId = PARSE_IDENTIFIER(startPaper).key
 
 FOR v1 IN 1..1 OUTBOUND startPaper PaperReferences
   FOR v2 IN 1..1 OUTBOUND v1 PaperReferences
     FOR ref IN 1..1 OUTBOUND v2 PaperReferences
-      FILTER ref.citation_count < 150
+      FILTER ref.citation_count != null AND ref.citation_count < 150
 
-      LET refId = PARSE_IDENTIFIER(ref._id).key
+      LET refId = ref.paperid
 
       // ---------- g_ap (LEFT JOIN) ----------
       LET authors = (
         FOR a IN 1..1 INBOUND startPaper Authors_Paper
-          FILTER a.h_index > 10
-          RETURN a._key
+          
+          RETURN a.authorid
       )
 
       // ---------- g_cf (LEFT JOIN, 关键！！！) ----------
       LET hasAff = LENGTH(
         FOR aff IN 1..1 OUTBOUND ref contributed_from
-          FILTER aff.productivity > 1000
+          
           LIMIT 1
           RETURN 1
       ) > 0
@@ -27,28 +27,28 @@ FOR v1 IN 1..1 OUTBOUND startPaper PaperReferences
       // ---------- ps ----------
       LET pss = (
         FOR ps IN papersources
-          FILTER ps.paperid == refId
+          FILTER ps.paperid != null AND refId != null AND ps.paperid == refId
           RETURN ps.sourceid
       )
 
       // ---------- s ----------
       LET ss = (
         FOR s IN sources
-          FILTER s.sourceid IN pss
+          FILTER s.sourceid != null AND s.sourceid IN pss
           RETURN s.sourceid
       )
 
       // ---------- ln ----------
       LET lns = (
         FOR ln IN link_nobellaureates
-          FILTER ln.paperid == startId
+          FILTER ln.paperid != null AND startId != null AND ln.paperid == startId
           RETURN ln.laureate_id
       )
 
       // ---------- ad ----------
       LET ads = (
         FOR ad IN author_details
-          FILTER ad.authorid IN authors
+          FILTER ad.authorid != null AND ad.authorid IN authors
           RETURN ad.authorid
       )
 
@@ -76,6 +76,8 @@ RETURN {
   minNobel,
   minPatent
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

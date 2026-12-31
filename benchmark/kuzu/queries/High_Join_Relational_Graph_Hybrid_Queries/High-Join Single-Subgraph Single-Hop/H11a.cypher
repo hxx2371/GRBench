@@ -1,7 +1,7 @@
 MATCH (p:Papers)
 MATCH (lnsf:link_nsf)
 MATCH (nm:nsf_metadata)
-WHERE p.paperid STARTS WITH 'W423590139' AND p.citation_count <= 3 AND lnsf.paperid = p.paperid AND nm.award_id = lnsf.award_id
+WHERE p.paperid STARTS WITH 'W120414' AND p.citation_count <= 100 AND lnsf.paperid = p.paperid AND nm.award_id = lnsf.award_id
 OPTIONAL MATCH (p)-[ps:papersources]->(s:Sources)
 OPTIONAL MATCH (ln:link_nobellaureates) WHERE ln.paperid = p.paperid
 OPTIONAL MATCH (h0:hit_papers_level0) WHERE h0.paperid = p.paperid

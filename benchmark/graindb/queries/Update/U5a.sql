@@ -27,4 +27,6 @@ DELETE FROM link_twitter
 WHERE paperid IN (SELECT paperid FROM grbench_update1_papers);
 
 DELETE FROM Papers
-WHERE year BETWEEN 2020 AND 2025;
+WHERE CAST(year AS INTEGER) BETWEEN 2020 AND 2025;
+
+

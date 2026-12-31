@@ -13,4 +13,4 @@ JOIN affl_assoc_affl af3
     ON inst2.institutionid = af3.institution_id
 JOIN Affiliations inst3
     ON af3.associated_institution_id = inst3.institutionid
-WHERE inst0.institutionid LIKE 'I42101230%';
+WHERE inst0.institutionid LIKE 'I280287%';

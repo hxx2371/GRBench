@@ -8,15 +8,15 @@ SELECT
 LET
     $q0 = (SELECT MIN(paperid) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN p.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 10)} RETURN p.paperid AS paperid
 )),
     $q1 = (SELECT MIN(authorid) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a, where:(h_index > 80)} RETURN a.authorid AS authorid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 10)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a, where:(h_index > 80)} RETURN a.authorid AS authorid
 )),
     $q2 = (SELECT MIN(paperid) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)}, {as:ref}.out('contributed_from'){class:Affiliations, as:inst, where:(productivity > 10000)} RETURN ref.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 10)}, {as:ref}.out('contributed_from'){class:Affiliations, as:inst, where:(productivity > 10000)} RETURN ref.paperid AS paperid
 )),
     $q3 = (SELECT MIN(sourceid) AS v
 FROM sources
@@ -26,7 +26,7 @@ WHERE sourceid IN (
     WHERE paperid IN (
         SELECT paperid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN ref.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 10)} RETURN ref.paperid AS paperid
 )
     )
 )),
@@ -35,7 +35,7 @@ FROM link_nobellaureates
 WHERE paperid IN (
     SELECT paperid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN p.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 10)} RETURN p.paperid AS paperid
 )
 )),
     $q5 = (SELECT MIN(authorid) AS v
@@ -43,6 +43,6 @@ FROM author_details
 WHERE authorid IN (
     SELECT authorid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a, where:(h_index > 80)} RETURN a.authorid AS authorid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 10)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a, where:(h_index > 80)} RETURN a.authorid AS authorid
 )
 ));

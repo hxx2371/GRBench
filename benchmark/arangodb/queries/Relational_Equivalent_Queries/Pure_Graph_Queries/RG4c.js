@@ -1,38 +1,34 @@
-db._query(`
-FOR p4 IN Papers
-  FILTER STARTS_WITH(p4._key, "W423590139")
-  FILTER p4.citation_count =1
+const cursor = db._query(`
+FOR startDoc IN Papers
+  FILTER STARTS_WITH(startDoc.paperid, "W120414")
+  FILTER startDoc.citation_count != null AND startDoc.citation_count <= 25
 
-  // ===== INNER JOIN PaperReferences =====
-  FOR r1 IN PaperReferences
-    FILTER r1.citing_paperid == p4._key
-
-    // ===== INNER JOIN ref =====
-    FOR ref IN Papers
-      FILTER ref._key == r1.cited_paperid
-
-      // ===== LEFT JOIN NSF =====
-      LET ln = FIRST(
-        FOR ln IN Link_NSF
-          FILTER ln.paperid == p4._key
-          RETURN ln.paperid
-      )
-
-      LET n_nsf = FIRST(
-        FOR n IN NSF_Metadata
-          FILTER n.paperid == ln
-          RETURN n.paperid
-      )
-
-      // ===== 聚合 =====
+  FOR edge1 IN PaperReferences
+    FILTER edge1._from != null AND startDoc._id != null AND edge1._from == startDoc._id
+    LET ref = DOCUMENT(edge1._to)
+    FILTER ref != null
+    FILTER ref != null
+    LET nsfs = (
+      FOR edge2 IN Link_NSF
+      FILTER edge2._from != null AND startDoc._id != null AND edge2._from == startDoc._id
+      LET n = DOCUMENT(edge2._to)
+      FILTER n != null
+      FILTER n != null
+      RETURN n.award_id
+    )
+    FOR nsf IN (LENGTH(nsfs) > 0 ? nsfs : [null])
       COLLECT AGGREGATE
-        min_ref = MIN(ref._key),
-        minNSF = MIN(ln),
-        minNSFMeta = MIN(n_nsf)
+        
+        minRef = MIN(ref.paperid),
+        minNSF = MIN(nsf)
 
-      RETURN {
-        min_ref,
-        minNSF,
-        minNSFMeta
-      }
-`).toArray()
+RETURN {
+  
+  minRef,
+  minNSF
+}
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

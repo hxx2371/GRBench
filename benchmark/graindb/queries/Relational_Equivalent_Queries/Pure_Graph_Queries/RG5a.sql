@@ -1,5 +1,5 @@
 SELECT
-    MIN(assoc.institutionid) AS associated_institutionid
+    MIN(inst.institutionid) AS associated_institutionid
 FROM Affiliations inst
 JOIN affl_assoc_affl r1
     ON inst.institutionid = r1.institution_id
@@ -17,4 +17,4 @@ JOIN affl_assoc_affl r4
     ON m3.institutionid = r4.institution_id
 JOIN Affiliations assoc
     ON r4.associated_institution_id = assoc.institutionid
-WHERE inst.institutionid LIKE 'I42101230%';
+WHERE inst.institutionid LIKE 'I280287%';

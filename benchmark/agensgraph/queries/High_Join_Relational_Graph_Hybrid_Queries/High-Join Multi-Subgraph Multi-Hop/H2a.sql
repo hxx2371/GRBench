@@ -5,6 +5,7 @@ SELECT
     MIN(s.sourceid) AS minSource,
     MIN(lp.patent) AS minNobel,
     MIN(ad.authorid) AS minAuthorid2
+
 FROM
 (
     MATCH (p4:Papers)-[r1:PaperReferences]->(p5:Papers)
@@ -35,11 +36,11 @@ ON REPLACE(ap.paper_id::text, '"', '') = REPLACE(ref.ref_paper_id::text, '"', ''
 LEFT JOIN
 (
     MATCH (p2:Papers)-[ln:Link_NSF]->(n:NSF_Metadata)
-
+    
     RETURN
         p2.paperid        AS paper_id,
-        n.award_id        award_id,
-        n.type_crossref   funder_name
+        n.award_id        AS award_id,
+        n.type_crossref   AS funder_name
 ) nsf
 ON REPLACE(ref.paper_id::text, '"', '') = REPLACE(nsf.paper_id::text, '"', '')
 

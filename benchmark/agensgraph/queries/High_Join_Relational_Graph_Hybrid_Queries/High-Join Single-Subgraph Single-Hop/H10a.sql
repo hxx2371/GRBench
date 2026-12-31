@@ -6,23 +6,30 @@ SELECT
 FROM
 (
     MATCH (p:Papers)-[pr:Link_NIH]->(n:NIH_Metadata)
-    WHERE p.paperid STARTS WITH 'W423590139'
-      AND p.citation_count <= 3
+    WHERE p.paperid STARTS WITH 'W10616'
+      AND p.citation_count <= 1000
     RETURN
         p.paperid AS paperid
 ) pn
+
+LEFT 
 
 
 JOIN papersources ps_table
   ON REPLACE((pn.paperid)::text, '"', '') = ps_table.paperid
 
+LEFT 
+
 
 JOIN sources src_table
   ON ps_table.sourceid = src_table.sourceid
+LEFT 
 
 
 JOIN link_nobellaureates ln
   ON REPLACE((pn.paperid)::text, '"', '') = ln.paperid
+
+LEFT 
 
 
 JOIN link_patents lp

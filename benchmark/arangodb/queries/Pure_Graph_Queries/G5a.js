@@ -1,6 +1,6 @@
-var cursor = db._query(`
+const cursor = db._query(`
 FOR inst0 IN Affiliations
-  FILTER STARTS_WITH(inst0.institutionid, "I42101230")
+  FILTER STARTS_WITH(inst0.institutionid, "I280287")
 
   FOR inst1 IN 1..1 OUTBOUND inst0 affl_assoc_affl
     FOR inst2 IN 1..1 OUTBOUND inst1 affl_assoc_affl
@@ -10,6 +10,8 @@ FOR inst0 IN Affiliations
   COLLECT AGGREGATE minInst = MIN(inst0.institutionid)
 
 RETURN minInst
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

@@ -1,6 +1,6 @@
 SELECT
-    MIN(REPLACE((pr.paperid)::text, '"', '')),
-    MIN(h0.fieldid) AS fieldid0,
+    MIN(REPLACE((pr.paperid)::text, '"', ''))            AS cited_paperid,
+    MIN(h0.fieldid) AS fieldid,
     MIN(lp.patent) AS minPatent
 FROM
 (
@@ -8,7 +8,7 @@ FROM
           -[r2:PaperReferences]->(p3:Papers)
           -[r3:PaperReferences]->(cited:Papers)
      WHERE orig.paperid='W2122344208'
-       AND cited.citation_count<5
+       AND cited.citation_count<10
     RETURN
         orig.paperid AS paperid,
         cited.paperid AS cited_paperid
@@ -19,3 +19,4 @@ LEFT JOIN hit_papers_level0 h0
 
 LEFT JOIN link_patents lp
   ON REPLACE((pr.cited_paperid)::text, '"', '') = lp.paperid;
+  

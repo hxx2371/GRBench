@@ -12,11 +12,11 @@ FROM (
 )),
     $q1 = (SELECT MIN(authorid) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 150)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a, where:(h_index > 10)} RETURN a.authorid AS authorid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 150)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a} RETURN a.authorid AS authorid
 )),
     $q2 = (SELECT MIN(paperid) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 150)}, {as:ref}.out('contributed_from'){class:Affiliations, as:inst, where:(productivity > 1000)} RETURN ref.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 150)}, {as:ref}.out('contributed_from'){class:Affiliations, as:inst} RETURN ref.paperid AS paperid
 )),
     $q3 = (SELECT MIN(sourceid) AS v
 FROM sources
@@ -43,6 +43,6 @@ FROM author_details
 WHERE authorid IN (
     SELECT authorid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 150)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a, where:(h_index > 10)} RETURN a.authorid AS authorid
+    MATCH {class:Papers, as:p, where:(paperid = 'W2122344208')}.out('PaperReferences'){class:Papers, as:p1}.out('PaperReferences'){class:Papers, as:p2}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 150)}, {as:p}.in('Authors_Paper'){class:Authors_Gender, as:a} RETURN a.authorid AS authorid
 )
 ));

@@ -6,23 +6,29 @@ SELECT
 FROM
 (
     MATCH (p:Papers)-[pr:Link_NSF]->(n:NSF_Metadata)
-    WHERE p.paperid STARTS WITH 'W423590139'
-    AND p.citation_count <= 3
+    WHERE p.paperid STARTS WITH 'W120414'
+    AND p.citation_count <= 100
     RETURN
         p.paperid AS paperid
 ) pn
+
+LEFT 
 
 
 JOIN papersources ps_table
   ON REPLACE((pn.paperid)::text, '"', '') = ps_table.paperid
 
+LEFT 
+
 
 JOIN sources src_table
   ON ps_table.sourceid = src_table.sourceid
+LEFT 
 
 
 JOIN link_nobellaureates ln
   ON REPLACE((pn.paperid)::text, '"', '') = ln.paperid
+LEFT 
 
 
 JOIN hit_papers_level0 h0

@@ -1,7 +1,7 @@
 SELECT
     MIN(p1.paperid)      AS cited_paperid,   -- 对应 pr.paperid (orig)
-    MIN(h0.fieldid)      AS fieldid0,
-    MIN(h1.fieldid)      AS fieldid1,
+    MIN(h0.fieldid)      AS fieldid,
+    MIN(h1.fieldid)      AS fieldid,
     MIN(ln.laureate_id)  AS minNobel,
     MIN(lp.patent)       AS minPatent
 
@@ -27,7 +27,7 @@ INNER JOIN PaperReferences r3
     ON p3.paperid = r3.citing_paperid
 INNER JOIN Papers p4
     ON r3.cited_paperid = p4.paperid
-   AND p4.citation_count < 5
+   AND p4.citation_count < 10
 
 
 /* ===== hit_papers ===== */

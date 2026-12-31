@@ -13,7 +13,7 @@ INNER JOIN PaperReferences r1
 
 INNER JOIN Papers ref
     ON r1.cited_paperid = ref.paperid
-   AND ref.citation_count < 80
+   AND p.citation_count <= 50
 
 
 /* ===== NSF 资助 ===== */
@@ -43,4 +43,4 @@ LEFT JOIN link_patents lp
 
 
 WHERE
-    p.paperid = 'W4211259235';
+    p.paperid LIKE 'W120414%';

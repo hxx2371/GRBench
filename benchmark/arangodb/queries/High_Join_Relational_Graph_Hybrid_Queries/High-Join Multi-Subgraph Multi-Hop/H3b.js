@@ -1,12 +1,12 @@
-var cursor = db._query(`
+const cursor = db._query(`
 LET g_ref = (
   FOR v1 IN 1..1 OUTBOUND "Papers/W2122344208" PaperReferences
     FOR v2 IN 1..1 OUTBOUND v1 PaperReferences
       FOR ref IN 1..1 OUTBOUND v2 PaperReferences
-        FILTER ref.citation_count < 80
+        FILTER ref.citation_count != null AND ref.citation_count < 80
         RETURN {
           p1: "W2122344208",
-          p3: PARSE_IDENTIFIER(ref._id).key
+          p3: ref.paperid
         }
 )
 
@@ -15,40 +15,40 @@ FOR r IN g_ref
   // ---------- PaperFields (LEFT JOIN on p3) ----------
   LET pfs = (
     FOR f IN 1..1 OUTBOUND CONCAT("Papers/", r.p3) PaperFields
-      RETURN f._key
+      RETURN f.fieldid
   )
 
   // ---------- Newsfeed (LEFT JOIN on p1) ----------
   LET nfs = (
-    FOR n IN 1..1 OUTBOUND CONCAT("Papers/", r.p1) link_newsfeed
+    FOR n IN 1..1 OUTBOUND CONCAT("Papers/", r.p3) link_newsfeed
       RETURN n.newsfeed_id
   )
 
   // ---------- papersources (LEFT JOIN on p1) ----------
   LET pss = (
     FOR ps IN papersources
-      FILTER ps.paperid == r.p1
+      FILTER ps.paperid != null AND r.p1 != null AND ps.paperid == r.p1
       RETURN ps.sourceid
   )
 
   // ---------- sources ----------
   LET ss = (
     FOR s IN sources
-      FILTER s.sourceid IN pss
+      FILTER s.sourceid != null AND s.sourceid IN pss
       RETURN s.sourceid
   )
 
   // ---------- Nobel ----------
   LET lns = (
     FOR ln IN link_nobellaureates
-      FILTER ln.paperid == r.p1
+      FILTER ln.paperid != null AND r.p1 != null AND ln.paperid == r.p1
       RETURN ln.laureate_id
   )
 
   // ---------- patents ----------
   LET lps = (
     FOR lp IN link_patents
-      FILTER lp.paperid == r.p1
+      FILTER lp.paperid != null AND r.p1 != null AND lp.paperid == r.p1
       RETURN lp.patent
   )
 
@@ -76,6 +76,8 @@ RETURN {
   minNobel,
   minPatent
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

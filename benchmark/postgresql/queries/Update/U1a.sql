@@ -1,6 +1,2 @@
-SELECT *
-FROM cypher('sciscinet_graph', $$
-    MATCH (p:Papers)
-    WHERE toInteger(p.year) >= 2020 AND toInteger(p.year) <= 2025
-    DELETE p
-$$) AS (v agtype);
+DELETE FROM Papers
+WHERE CAST(year AS INTEGER) BETWEEN 2020 AND 2025;

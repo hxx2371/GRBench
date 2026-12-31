@@ -1,20 +1,20 @@
-var cursor = db._query(`
+const cursor = db._query(`
 LET g_ref = (
   FOR p IN Papers
-    FILTER STARTS_WITH(p.paperid, "W423590139")
-      AND p.citation_count <=3
+    FILTER STARTS_WITH(p.paperid, "W120414") 
+      AND p.citation_count != null AND p.citation_count <= 100
     FOR n IN 1..1 OUTBOUND p Link_NSF
-      RETURN { paperid: p._key }
+      RETURN { paperid: p.paperid }
 )
 
 // 保证 SQL 的 MIN 行为（至少一行）
-FOR r IN (LENGTH(g_ref) > 0 ? g_ref : [{ paperid: null }])
+FOR r IN g_ref
 
   // ---------- LEFT JOIN ----------
   LET lns = (
-    FOR ln IN link_patents lp
-      FILTER lp.paperid == r.paperid
-      RETURN lp.patent
+    FOR ln IN link_patents
+      FILTER ln.paperid != null AND r.paperid != null AND ln.paperid == r.paperid
+      RETURN ln.patent
   )
 
   // ---------- 展开 LEFT JOIN ----------
@@ -22,12 +22,14 @@ FOR r IN (LENGTH(g_ref) > 0 ? g_ref : [{ paperid: null }])
 
     COLLECT AGGREGATE
       cited_paperid = MIN(r.paperid),
-      minNobel = MIN(ln)
+      minPatent = MIN(ln)
 
 RETURN {
   cited_paperid,
-  minNobel
+  minPatent
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

@@ -8,6 +8,8 @@ SELECT
 FROM
 (
     MATCH (p:Papers)-[r1:PaperReferences]->(p1:Papers)-[r2:PaperReferences]->(p2:Papers)-[r3:PaperReferences]->(ref:Papers)
+    
+    
     WHERE p.paperid='W2122344208'
     AND ref.citation_count<150
     RETURN
@@ -16,7 +18,7 @@ FROM
 ) g_ref
 LEFT JOIN (
     MATCH (a:Authors_Gender)-[ap:Authors_Paper]->(p:Papers)
-    WHERE a.h_index>10
+    
     RETURN
         a.authorid     AS authorid,
         p.paperid      AS paperid
@@ -25,7 +27,7 @@ ON REPLACE(g_ap.paperid::text, '"', '') = REPLACE(g_ref.paperid::text, '"', '')
 
 LEFT JOIN (
     MATCH (p:Papers)-[cf:contributed_from]->(inst:Affiliations)
-    WHERE inst.productivity>1000
+    
     RETURN
         p.paperid AS paperid
 ) g_cf

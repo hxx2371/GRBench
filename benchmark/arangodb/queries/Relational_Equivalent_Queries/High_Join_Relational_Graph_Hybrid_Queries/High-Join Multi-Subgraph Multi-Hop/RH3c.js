@@ -1,25 +1,28 @@
- var cursor = db._query(`
+ const cursor = db._query(`
     LET startPaper = "Papers/W2122344208"
     LET startKey = PARSE_IDENTIFIER(startPaper).key
 
     LET g_ref = (
       FOR e1 IN PaperReferences
-        FILTER e1._from == startPaper
+        FILTER e1._from != null AND startPaper != null AND e1._from == startPaper
         LET v1 = e1._to
+    FILTER DOCUMENT(v1) != null
 
         FOR e2 IN PaperReferences
-          FILTER e2._from == v1
+          FILTER e2._from != null AND v1 != null AND e2._from == v1
           LET v2 = e2._to
+    FILTER DOCUMENT(v2) != null
 
           FOR e3 IN PaperReferences
-            FILTER e3._from == v2
+            FILTER e3._from != null AND v2 != null AND e3._from == v2
             LET ref = DOCUMENT(e3._to)
+            FILTER ref != null
 
-            FILTER ref.citation_count < 5
+            FILTER ref.citation_count != null AND ref.citation_count < 10
 
             RETURN {
               p1: startKey,
-              p3: PARSE_IDENTIFIER(ref._id).key
+              p3: ref.paperid
             }
     )
 
@@ -30,41 +33,43 @@
         FOR e IN PaperFields
           FILTER e._from == CONCAT("Papers/", r.p3)
           LET f = DOCUMENT(e._to)
-          RETURN f._key
+          FILTER f != null
+          RETURN f.fieldid
       )
 
       // ---------- Newsfeed (LEFT JOIN p1) ----------
       LET nfs = (
         FOR e IN link_newsfeed
-          FILTER e._from == CONCAT("Papers/", r.p1)
+          FILTER e._from == CONCAT("Papers/", r.p3)
           LET n = DOCUMENT(e._to)
+          FILTER n != null
           RETURN n.newsfeed_id
       )
 
       // ---------- papersources ----------
       LET pss = (
         FOR ps IN papersources
-          FILTER ps.paperid == r.p1
+          FILTER ps.paperid != null AND r.p1 != null AND ps.paperid == r.p1
           RETURN ps.sourceid
       )
 
       LET ss = (
         FOR s IN sources
-          FILTER s.sourceid IN pss
+          FILTER s.sourceid != null AND s.sourceid IN pss
           RETURN s.sourceid
       )
 
       // ---------- Nobel ----------
       LET lns = (
         FOR ln IN link_nobellaureates
-          FILTER ln.paperid == r.p1
+          FILTER ln.paperid != null AND r.p1 != null AND ln.paperid == r.p1
           RETURN ln.laureate_id
       )
 
       // ---------- patents ----------
       LET lps = (
         FOR lp IN link_patents
-          FILTER lp.paperid == r.p1
+          FILTER lp.paperid != null AND r.p1 != null AND lp.paperid == r.p1
           RETURN lp.patent
       )
 
@@ -92,7 +97,9 @@
                     minNobel,
                     minPatent
                   }
-  `);
+  `, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));
 
-  var result = cursor.toArray();
-  print(JSON.stringify(result, null, 2));

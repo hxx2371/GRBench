@@ -1,13 +1,22 @@
-SELECT
-    MIN(assoc.associated_institutionid::text) AS associated_institutionid
-FROM
 
-cypher('sciscinet_graph', $$
-    MATCH (inst:Affiliations)-[:affl_assoc_affl]->(m1:Affiliations)
-          -[:affl_assoc_affl]->(m2:Affiliations)
-          -[:affl_assoc_affl]->(m3:Affiliations)
-          -[:affl_assoc_affl]->(assoc:Affiliations)
-    WHERE inst.institutionid STARTS WITH 'I42101230'
-    AND  toInteger(assoc.h_index)   >= 1000
-    RETURN inst.institutionid, assoc.institutionid
-$$) AS assoc(institutionid agtype, associated_institutionid agtype);
+SELECT
+     MIN(assoc.institutionid)     AS associated_institutionid
+FROM GRAPH_TABLE(
+    sciscinet_graph
+    MATCH
+       (inst IS Affiliations)
+            -[r1 IS affl_assoc_affl]->
+        (m1 IS Affiliations)
+            -[r2 IS affl_assoc_affl]->
+        (m2 IS Affiliations)
+            -[r3 IS affl_assoc_affl]->
+        (m3 IS Affiliations)
+            -[r4 IS affl_assoc_affl]->
+        (assoc IS Affiliations)
+  WHERE inst.institutionid LIKE 'I280287%'     
+        AND inst.h_index  >= 150
+    COLUMNS(
+        inst.institutionid   AS institutionid,
+        assoc.institutionid  AS associated_institutionid
+    )
+) assoc;

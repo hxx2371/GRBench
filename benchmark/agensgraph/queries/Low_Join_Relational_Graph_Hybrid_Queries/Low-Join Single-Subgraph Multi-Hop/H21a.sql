@@ -1,6 +1,6 @@
 SELECT
-    MIN(REPLACE((pr.paperid)::text, '"', '')),
-    MIN(h0.fieldid) AS fieldid0,
+    MIN(REPLACE((pr.paperid)::text, '"', ''))            AS cited_paperid,
+    MIN(h0.fieldid) AS fieldid,
     MIN(lp.patent) AS minPatent
 FROM
 (

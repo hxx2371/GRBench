@@ -28,7 +28,7 @@ INNER JOIN PaperReferences r3
     ON p3.paperid = r3.citing_paperid
 INNER JOIN Papers p4
     ON r3.cited_paperid = p4.paperid
-   AND p4.citation_count < 5
+   AND p4.citation_count < 10
 
 
 /* ===== PaperFields ===== */

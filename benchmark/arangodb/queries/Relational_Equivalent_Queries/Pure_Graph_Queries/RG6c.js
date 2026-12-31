@@ -1,16 +1,18 @@
-var cursor = db._query(`
+const cursor = db._query(`
 FOR p IN Papers
-  FILTER STARTS_WITH(p._key, "W423590139")
-  FILTER p.citation_count == 1
+  FILTER STARTS_WITH(p.paperid, "W120414")
+  FILTER p.citation_count != null AND p.citation_count <= 25
 
   FOR lnih IN Link_NSF
-    FILTER lnih.paperid == p._key
+    FILTER lnih.paperid != null AND p.paperid != null AND lnih.paperid == p.paperid
 
     FOR nm IN NSF_Metadata
-      FILTER nm.award_id == lnih.award_id
-      COLLECT AGGREGATE min_paper = MIN(p._key)
+      FILTER nm.award_id != null AND lnih.award_id != null AND nm.award_id == lnih.award_id
+      COLLECT AGGREGATE min_paper = MIN(p.paperid)
 
 RETURN min_paper
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

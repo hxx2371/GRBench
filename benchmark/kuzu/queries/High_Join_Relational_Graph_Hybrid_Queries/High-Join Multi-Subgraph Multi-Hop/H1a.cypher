@@ -3,8 +3,8 @@ MATCH (p)-[r1:PaperReferences]->(p1:Papers)
 MATCH (p1)-[r2:PaperReferences]->(p2:Papers)
 MATCH (p2)-[r3:PaperReferences]->(ref:Papers)
 WHERE p.paperid = 'W2122344208' AND ref.citation_count < 150
-OPTIONAL MATCH (a:Authors_Gender)-[ap:Authors_Paper]->(p) WHERE a.h_index > 10
-OPTIONAL MATCH (ref)-[cf:contributed_from]->(inst:Affiliations) WHERE CAST(inst.productivity AS DOUBLE) > 1000
+OPTIONAL MATCH (a:Authors_Gender)-[ap:Authors_Paper]->(p) 
+OPTIONAL MATCH (ref)-[cf:contributed_from]->(inst:Affiliations) 
 OPTIONAL MATCH (ref)-[ps:papersources]->(s:Sources)
 OPTIONAL MATCH (ln:link_nobellaureates) WHERE ln.paperid = p.paperid
 OPTIONAL MATCH (ad:AuthorDetails) WHERE ad.authorid = a.authorid

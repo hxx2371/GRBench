@@ -7,13 +7,12 @@ FROM
 GRAPH_TABLE(
     sciscinet_graph
     MATCH (p IS Papers)-[pr IS  Link_NSF]->(n IS NSF_Metadata)
-     WHERE p.paperid LIKE 'W423590139%'
-      AND p.citation_count =1
+    WHERE p.paperid LIKE 'W120414%'
+      AND p.citation_count <=25
     COLUMNS (
         p.paperid AS paperid
     )
 ) pn
-
 LEFT JOIN papersources ps_table
   ON pn.paperid = ps_table.paperid
 LEFT JOIN sources src_table

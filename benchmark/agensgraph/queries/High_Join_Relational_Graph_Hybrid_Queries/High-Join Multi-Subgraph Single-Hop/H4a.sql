@@ -7,19 +7,19 @@ SELECT
 FROM
 (
     MATCH (p:Papers)-[r1:PaperReferences]->(ref:Papers)
-    WHERE p.paperid='W4211259235'
-    AND ref.citation_count<150
-    RETURN
+    WHERE p.paperid='W2006679046'
+    AND ref.citation_count<200
+    RETURN 
         p.paperid  AS paperid,
         ref.paperid AS ref_paperid
 ) g_ref
-LEFT JOIN (
+ LEFT JOIN (
     MATCH (a:Authors_Gender)-[ap:Authors_Paper]->(p:Papers)
     WHERE a.h_index>10
     RETURN
         a.authorid     AS authorid,
         p.paperid      AS paperid
-
+    
 ) g_ap
 ON REPLACE((g_ap.paperid)::text, '"', '') = REPLACE((g_ref.paperid)::text, '"', '')
 LEFT JOIN papersources ps

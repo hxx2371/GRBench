@@ -13,11 +13,11 @@ INNER JOIN PaperReferences r1
 
 INNER JOIN Papers ref
     ON r1.cited_paperid = ref.paperid
-   AND ref.citation_count < 5
+   AND ref.citation_count < 80
 
 
 /* ===== 作者 ===== */
-LEFT JOIN Papers_to_Authors ap
+LEFT JOIN Authors_Paper ap
     ON p.paperid = ap.paperid
 
 LEFT JOIN Authors_Gender ag
@@ -44,4 +44,4 @@ LEFT JOIN author_details ad
 
 
 WHERE
-    p.paperid = 'W4211259235';
+    p.paperid = 'W2006679046';

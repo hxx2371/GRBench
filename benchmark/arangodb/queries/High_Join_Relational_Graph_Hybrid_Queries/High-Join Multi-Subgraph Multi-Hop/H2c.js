@@ -1,4 +1,4 @@
-var cursor = db._query(`
+const cursor = db._query(`
 LET startPaper = "Papers/W2122344208"
 LET startId = PARSE_IDENTIFIER(startPaper).key
 
@@ -6,14 +6,14 @@ LET data = (
   FOR v1 IN 1..1 OUTBOUND startPaper PaperReferences
     FOR v2 IN 1..1 OUTBOUND v1 PaperReferences
       FOR ref IN 1..1 OUTBOUND v2 PaperReferences
-        FILTER ref.citation_count < 5
-        LET refId = PARSE_IDENTIFIER(ref._id).key
+        FILTER ref.citation_count != null AND ref.citation_count < 10
+        LET refId = ref.paperid
 
         // ---------- g_ap（LEFT JOIN）----------
         LET authors = (
           FOR a IN 1..1 INBOUND ref Authors_Paper
-            FILTER a.h_index > 80
-            RETURN a._key
+            FILTER a.h_index != null AND a.h_index > 80
+            RETURN a.authorid
         )
 
         // ---------- NSF（LEFT JOIN）----------
@@ -25,28 +25,28 @@ LET data = (
         // ---------- ps ----------
         LET pss = (
           FOR ps IN papersources
-            FILTER ps.paperid == refId
+            FILTER ps.paperid != null AND refId != null AND ps.paperid == refId
             RETURN ps.sourceid
         )
 
         // ---------- s ----------
         LET ss = (
           FOR s IN sources
-            FILTER s.sourceid IN pss
+            FILTER s.sourceid != null AND s.sourceid IN pss
             RETURN s.sourceid
         )
 
-        // ---------- patent ----------
-        LET patents = (
-          FOR lp IN link_patents
-            FILTER lp.paperid == startId
-            RETURN lp.patent
+        // ---------- ln ----------
+        LET lns = (
+          FOR ln IN link_patents
+            FILTER ln.paperid != null AND startId != null AND ln.paperid == startId
+            RETURN ln.patent
         )
 
         // ---------- ad ----------
         LET ads = (
           FOR ad IN author_details
-            FILTER ad.authorid IN authors
+            FILTER ad.authorid != null AND ad.authorid IN authors
             RETURN ad.authorid
         )
 
@@ -55,7 +55,7 @@ LET data = (
           FOR nsf IN (LENGTH(nsfs) > 0 ? nsfs : [null])
             FOR ps IN (LENGTH(pss) > 0 ? pss : [null])
               FOR s IN (LENGTH(ss) > 0 ? ss : [null])
-                FOR patent IN (LENGTH(patents) > 0 ? patents : [null])
+                FOR ln IN (LENGTH(lns) > 0 ? lns : [null])
                   FOR ad IN (LENGTH(ads) > 0 ? ads : [null])
 
                   RETURN {
@@ -63,7 +63,7 @@ LET data = (
                     authorid: a,
                     nsf_id: nsf,
                     sourceid: s,
-                    patent: patent,
+                    nobelid: ln,
                     patentid: ad
                   }
 )
@@ -74,7 +74,7 @@ COLLECT AGGREGATE
   minAuthor = MIN(item.authorid),
   minnsf = MIN(item.nsf_id),
   minSource = MIN(item.sourceid),
-  minNobel = MIN(item.patent),
+  minNobel = MIN(item.nobelid),
   minPatent = MIN(item.patentid)
 
 RETURN {
@@ -85,6 +85,8 @@ RETURN {
   minNobel,
   minPatent
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

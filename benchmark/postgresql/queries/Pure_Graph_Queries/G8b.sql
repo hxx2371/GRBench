@@ -1,33 +1,41 @@
 SELECT
-    MIN(p123.p3::text),
-    MIN(ap4.author::text),
-    MIN(nf.newsfeed::text)
+    MIN(p123.p3),
+    MIN(ap4.author),
+    MIN(nf.newsfeed)
 FROM
+GRAPH_TABLE(
+    sciscinet_graph
+   MATCH (p1 IS Papers)-[r1 IS PaperReferences]->(p5 IS Papers)-[r2 IS PaperReferences]->(p6 IS Papers)-[r3 IS PaperReferences]->(p3 IS Papers)
+     WHERE p1.paperid='W1892612617'
+       AND p3.citation_count<200
+    COLUMNS(
+        p1.paperid AS p1,
+        p3.paperid AS p3
+    )
+) p123
+LEFT JOIN GRAPH_TABLE(
+    sciscinet_graph
+    MATCH
+        (a IS Authors_Gender)
+            -[ap IS Authors_Paper]->
+        (p4 IS Papers)
+    COLUMNS(
+        a.authorid AS author,
+        p4.paperid AS p4
+    )
+) ap4
+ON p123.p1 = ap4.p4
+LEFT JOIN GRAPH_TABLE(
+    sciscinet_graph
+    MATCH
+        (p4 IS Papers)
+            -[nf IS link_newsfeed]->
+        (n IS Newsfeed_Metadata)
+    COLUMNS(
+        p4.paperid    AS p4,
+        n.newsfeed_id AS newsfeed
+    )
+) nf
+ON p123.p1  = nf.p4;
 
-cypher('sciscinet_graph', $$
-    MATCH (p1:Papers)-[:PaperReferences]->(p5:Papers)
-          -[:PaperReferences]->(p6:Papers)
-          -[:PaperReferences]->(p3:Papers)
-    WHERE p1.paperid = 'W4235901390'
-    AND toInteger(p6.citation_count)<100
-    RETURN p1.paperid, p3.paperid
-$$) AS p123(p1 agtype, p3 agtype)
 
-LEFT JOIN
-
-cypher('sciscinet_graph', $$
-    MATCH (a:Authors_Gender)-[:Authors_Paper]->(p4:Papers)
-    WHERE p4.is_retracted = FALSE
-    RETURN a.authorid, p4.paperid
-$$) AS ap4(author agtype, p4 agtype)
-
-ON p123.p1::text = ap4.p4::text
-
-LEFT JOIN
-
-cypher('sciscinet_graph', $$
-    MATCH (p4:Papers)-[:link_newsfeed]->(n:Newsfeed_Metadata)
-    RETURN p4.paperid, n.newsfeed_id
-$$) AS nf(p4 agtype, newsfeed agtype)
-
-ON p123.p1::text = nf.p4::text;

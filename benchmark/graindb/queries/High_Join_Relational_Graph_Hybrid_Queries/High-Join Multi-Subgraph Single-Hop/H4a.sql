@@ -1,4 +1,4 @@
-SELECT
+SELECT 
     MIN(t.paperid) AS minPaper,
     MIN(t1.authorid) AS minAuthor,
     MIN(s.sourceid) AS minSource,
@@ -6,18 +6,18 @@ SELECT
     MIN(ad.authorid) AS minPatent
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid,
       ref.paperid AS ref_paperid,
       ref.citation_count
   FROM (p:Papers)-[r1:PaperReferences]->(ref:Papers)
-  WHERE p.paperid = 'W4211259235'
-    AND ref.citation_count < 150
+  WHERE p.paperid = 'W2006679046'
+    AND ref.citation_count < 200
 ) t
 
 LEFT JOIN
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       p.paperid,
       a.authorid
   FROM (p:Papers)-[pa:Papers_to_Authors]->(a:Authors_Gender)

@@ -10,8 +10,8 @@ FROM GRAPH_TABLE(
         (inst2 IS Affiliations)
          -[af3 IS affl_assoc_affl]->
         (inst3 IS Affiliations)
-   WHERE inst0.institutionid LIKE 'I42101230%'
-            AND inst3.h_index  >= 1000
+   WHERE inst0.institutionid LIKE 'I280287%'     
+        AND inst0.h_index  >= 150
     COLUMNS(
        inst0.institutionid AS inst_0_institutionid
     )

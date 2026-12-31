@@ -33,5 +33,5 @@ LEFT JOIN hit_papers_level0 h0
 
 /* ===== filters ===== */
 WHERE
-    p.paperid LIKE 'W423590139%'
-    AND p.citation_count =1 ;
+    p.paperid LIKE 'W207792%'
+    AND p.citation_count <=50 ;

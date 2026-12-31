@@ -1,14 +1,15 @@
 SELECT
-    MIN(pn.paperid::text)            AS cited_paperid,
-    MIN(ln.laureate_id::text) AS minNobel
+    MIN(pn.paperid)            AS cited_paperid,
+    MIN(ln.laureate_id) AS minNobel
 FROM
-
-cypher('sciscinet_graph', $$
-    MATCH (p:Papers)-[:Link_ClinicalTrials]->(n:clinicaltrials_metadata)
-    WHERE p.paperid STARTS WITH 'W423590139'
-      AND toInteger(p.citation_count) <= 3
-    RETURN p.paperid
-$$) AS pn(paperid agtype)
-
+GRAPH_TABLE(
+    sciscinet_graph
+      MATCH (p IS Papers)-[pr IS Link_ClinicalTrials]->(n IS clinicaltrials_metadata)
+    WHERE p.paperid LIKE 'W212604%'
+      AND p.citation_count <=2000
+    COLUMNS (
+        p.paperid AS paperid
+    )
+) pn
 LEFT JOIN link_nobellaureates ln
-  ON pn.paperid::text = ln.paperid;
+  ON pn.paperid = ln.paperid;

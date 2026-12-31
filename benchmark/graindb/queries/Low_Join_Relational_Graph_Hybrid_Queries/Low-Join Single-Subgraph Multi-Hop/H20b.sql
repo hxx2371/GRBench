@@ -1,9 +1,9 @@
-SELECT
+SELECT 
     MIN(t.orig_paperid) AS cited_paperid,
     MIN(s.sourceid) AS minSource
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       orig.paperid AS orig_paperid,
       cited.paperid AS cited_paperid,
       cited.citation_count
@@ -12,8 +12,8 @@ FROM
     AND cited.citation_count < 80
 ) t
 
-LEFT JOIN papersources ps
+LEFT JOIN papersources ps 
   ON t.orig_paperid = ps.paperid
 
-LEFT JOIN sources s
+LEFT JOIN sources s 
   ON ps.sourceid = s.sourceid;

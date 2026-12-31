@@ -29,5 +29,5 @@ LEFT JOIN hit_papers_level0 h0
   ON p.paperid = h0.paperid
 /* ===== filters ===== */
 WHERE
-    p.paperid LIKE 'W423590139%'
-    AND p.citation_count <= 3;
+    p.paperid LIKE 'W120414%'
+    AND p.citation_count <= 100;

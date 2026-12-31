@@ -1,7 +1,7 @@
 SELECT
     MIN(p.paperid)       AS minPaper,
     MIN(a.authorid)       AS minAuthor,
-    MIN(cf.paperid)       AS minAff,
+    MIN(CASE WHEN inst.institutionid IS NOT NULL THEN cf.paperid END)       AS minAff,
     MIN(s.sourceid)       AS minSource,
     MIN(ln.laureate_id)   AS minNobel,
     MIN(ad.authorid)      AS minPatent
@@ -38,8 +38,8 @@ FROM
     LEFT JOIN contributed_from cf
         ON ref.paperid = cf.paperid
     LEFT JOIN Affiliations inst
-        ON cf.institution_id = inst.institutionid
-       AND inst.productivity > 5000
+        ON cf.institutionid = inst.institutionid
+       AND CAST(inst.productivity AS NUMERIC) > 5000
 
     -- 期刊来源
     LEFT JOIN papersources ps

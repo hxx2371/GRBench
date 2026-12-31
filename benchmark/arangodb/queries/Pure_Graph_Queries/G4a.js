@@ -1,20 +1,24 @@
-var cursor = db._query(`
-LET rows = (
-  FOR p IN Papers
-    FILTER STARTS_WITH(p.paperid, "W423590139")
-      AND p.citation_count <= 3
-    FOR ref IN 1..1 OUTBOUND p PaperReferences
-      RETURN { p, ref }
-)
-LET awards = (
-  FOR row IN rows
-    FOR nsf IN 1..1 OUTBOUND row.p Link_NSF
-      RETURN nsf.award_id
-)
+const cursor = db._query(`
+FOR startDoc IN Papers
+  FILTER STARTS_WITH(startDoc.paperid, "W120414")
+  FILTER startDoc.citation_count != null AND startDoc.citation_count <= 100
+
+  FOR ref IN 1..1 OUTBOUND startDoc PaperReferences
+    LET nsfs = (
+      FOR n IN 1..1 OUTBOUND startDoc Link_NSF
+      RETURN n.award_id
+    )
+    FOR nsf IN (LENGTH(nsfs) > 0 ? nsfs : [null])
+      COLLECT AGGREGATE
+        minRef = MIN(ref.paperid),
+        minNSF = MIN(nsf)
+
 RETURN {
-  min_ref_paper_id: MIN(rows[*].ref.paperid),
-  award_id: MIN(awards)
+  minRef,
+  minNSF
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

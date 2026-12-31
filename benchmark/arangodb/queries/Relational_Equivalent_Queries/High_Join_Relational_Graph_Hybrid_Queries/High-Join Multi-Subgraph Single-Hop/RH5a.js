@@ -1,27 +1,25 @@
-var cursor = db._query(`
-  LET startPaper = "Papers/W4211259235"
-  LET startKey = PARSE_IDENTIFIER(startPaper).key
+const cursor = db._query(`
+  FOR start IN Papers
+  FILTER STARTS_WITH(start.paperid, "W120414")
+  FILTER start.citation_count != null AND start.citation_count <= 100
+LET startPaper = start._id
+  LET startKey = start.paperid
 
   // ---------- g_ref ----------
   LET g_ref = (
     FOR e IN PaperReferences
-      FILTER e._from == startPaper
+      FILTER e._from != null AND startPaper != null AND e._from == startPaper
 
       LET ref = DOCUMENT(e._to)
-
-      FILTER ref.citation_count < 150
+      FILTER ref != null
 
       RETURN {
         paperid: startKey,
-        ref_paperid: ref._key
+        ref_paperid: ref.paperid
       }
   )
 
-  FOR r IN (
-    LENGTH(g_ref) > 0
-      ? g_ref
-      : [{ paperid: startKey, ref_paperid: null }]
-  )
+  FOR r IN g_ref
 
     // ---------- NSF（LEFT JOIN）----------
     LET nsfs = (
@@ -29,6 +27,7 @@ var cursor = db._query(`
         FILTER e._from == CONCAT("Papers/", r.paperid)
 
         LET aff = DOCUMENT(e._to)
+        FILTER aff != null
 
         RETURN aff.award_id
     )
@@ -36,28 +35,28 @@ var cursor = db._query(`
     // ---------- papersources ----------
     LET pss = (
       FOR ps IN papersources
-        FILTER ps.paperid == r.ref_paperid
+        FILTER ps.paperid != null AND r.ref_paperid != null AND ps.paperid == r.ref_paperid
         RETURN ps.sourceid
     )
 
     // ---------- sources ----------
     LET ss = (
       FOR s IN sources
-        FILTER s.sourceid IN pss
+        FILTER s.sourceid != null AND s.sourceid IN pss
         RETURN s.sourceid
     )
 
     // ---------- Nobel ----------
     LET lns = (
       FOR ln IN link_nobellaureates
-        FILTER ln.paperid == r.paperid
+        FILTER ln.paperid != null AND r.paperid != null AND ln.paperid == r.paperid
         RETURN ln.laureate_id
     )
 
     // ---------- patents ----------
     LET lps = (
       FOR lp IN link_patents
-        FILTER lp.paperid == r.ref_paperid
+        FILTER lp.paperid != null AND r.ref_paperid != null AND lp.paperid == r.ref_paperid
         RETURN lp.patent
     )
 
@@ -81,8 +80,10 @@ var cursor = db._query(`
               minNobel,
               minPatent
             }
-`);
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));
 
-var result = cursor.toArray();
 
-print(JSON.stringify(result, null, 2));

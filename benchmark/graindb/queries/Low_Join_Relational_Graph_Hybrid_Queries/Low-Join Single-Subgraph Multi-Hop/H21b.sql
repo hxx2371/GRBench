@@ -1,10 +1,10 @@
-SELECT
-    MIN(t.cited_paperid) AS cited_paperid,
+SELECT 
+    MIN(t.orig_paperid) AS cited_paperid,
     MIN(h0.fieldid) AS fieldid,
     MIN(lp.patent) AS minPatent
 FROM
 (
-  SELECT DISTINCT
+  SELECT DISTINCT 
       orig.paperid AS orig_paperid,
       cited.paperid AS cited_paperid,
       cited.citation_count

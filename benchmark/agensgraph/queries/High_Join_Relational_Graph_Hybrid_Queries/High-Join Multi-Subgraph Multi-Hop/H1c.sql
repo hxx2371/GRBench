@@ -9,7 +9,7 @@ FROM
 (
     MATCH (p:Papers)-[r1:PaperReferences]->(p1:Papers)-[r2:PaperReferences]->(p2:Papers)-[r3:PaperReferences]->(ref:Papers)
     WHERE p.paperid='W2122344208'
-    AND ref.citation_count<5
+    AND ref.citation_count<10
     RETURN
         p.paperid  AS paperid,
         ref.paperid AS ref_paperid

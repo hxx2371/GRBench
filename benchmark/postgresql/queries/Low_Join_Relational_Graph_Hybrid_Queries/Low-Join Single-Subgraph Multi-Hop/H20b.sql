@@ -1,19 +1,20 @@
 SELECT
-    MIN(pr.paperid::text)            AS cited_paperid,
-    MIN(src_table.sourceid::text) AS minSource
+    MIN(pr.paperid)            AS cited_paperid,
+    MIN(src_table.sourceid) AS minSource
 FROM
 
-cypher('sciscinet_graph', $$
-    MATCH (orig:Papers)-[:PaperReferences]->(p2:Papers)
-          -[:PaperReferences]->(p3:Papers)
-          -[:PaperReferences]->(cited:Papers)
-    WHERE orig.paperid = 'W2122344208'
-      AND toInteger(cited.citation_count) < 80
-    RETURN orig.paperid,cited.paperid
-$$) AS pr(paperid agtype,cited_paperid agtype)
-
+GRAPH_TABLE(
+    sciscinet_graph
+    MATCH (orig IS Papers)-[r1 IS PaperReferences]->(p2 IS Papers)-[r2 IS PaperReferences]->(p3 IS Papers)-[r3 IS PaperReferences]->(cited IS Papers)
+     WHERE orig.paperid='W2122344208'
+    AND cited.citation_count<80
+      COLUMNS (
+         orig.paperid AS paperid,
+        cited.paperid AS cited_paperid
+    )
+) pr
 LEFT JOIN papersources ps_table
-  ON pr.paperid::text = ps_table.paperid
+  ON pr.paperid = ps_table.paperid
 
 LEFT JOIN sources src_table
   ON ps_table.sourceid = src_table.sourceid;

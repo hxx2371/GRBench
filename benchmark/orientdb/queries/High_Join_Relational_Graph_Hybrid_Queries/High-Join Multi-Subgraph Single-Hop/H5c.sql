@@ -7,11 +7,11 @@ SELECT
 LET
     $q0 = (SELECT MIN(paperid) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W4211259235')}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN p.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid LIKE 'W120414%' AND citation_count <= 25)}.out('PaperReferences'){class:Papers, as:ref} RETURN p.paperid AS paperid
 )),
     $q1 = (SELECT MIN(award_id) AS v
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W4211259235')}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)}, {as:p}.out('Link_NSF'){class:NSF_Metadata, as:nsf} RETURN nsf.award_id AS award_id
+    MATCH {class:Papers, as:p, where:(paperid LIKE 'W120414%' AND citation_count <= 25)}.out('PaperReferences'){class:Papers, as:ref}, {as:p}.out('Link_NSF'){class:NSF_Metadata, as:nsf} RETURN nsf.award_id AS award_id
 )),
     $q2 = (SELECT MIN(sourceid) AS v
 FROM sources
@@ -21,7 +21,7 @@ WHERE sourceid IN (
     WHERE paperid IN (
         SELECT paperid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W4211259235')}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN ref.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid LIKE 'W120414%' AND citation_count <= 25)}.out('PaperReferences'){class:Papers, as:ref} RETURN ref.paperid AS paperid
 )
     )
 )),
@@ -30,7 +30,7 @@ FROM link_nobellaureates
 WHERE paperid IN (
     SELECT paperid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W4211259235')}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN p.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid LIKE 'W120414%' AND citation_count <= 25)}.out('PaperReferences'){class:Papers, as:ref} RETURN p.paperid AS paperid
 )
 )),
     $q4 = (SELECT MIN(patent) AS v
@@ -38,6 +38,6 @@ FROM link_patents
 WHERE paperid IN (
     SELECT paperid
 FROM (
-    MATCH {class:Papers, as:p, where:(paperid = 'W4211259235')}.out('PaperReferences'){class:Papers, as:ref, where:(citation_count < 5)} RETURN ref.paperid AS paperid
+    MATCH {class:Papers, as:p, where:(paperid LIKE 'W120414%' AND citation_count <= 25)}.out('PaperReferences'){class:Papers, as:ref} RETURN ref.paperid AS paperid
 )
 ));

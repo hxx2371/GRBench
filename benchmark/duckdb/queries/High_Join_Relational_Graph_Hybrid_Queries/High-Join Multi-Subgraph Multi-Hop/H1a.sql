@@ -20,7 +20,6 @@ GRAPH_TABLE(
 LEFT JOIN GRAPH_TABLE(
     sciscinet_graph
     MATCH (a IS Authors_Gender)-[ap IS Authors_Paper]->(p IS Papers)
-    WHERE a.h_index>10
     COLUMNS (
         a.authorid     AS authorid,
         p.paperid      AS paperid
@@ -31,7 +30,6 @@ ON g_ap.paperid = g_ref.paperid
 LEFT JOIN GRAPH_TABLE(
     sciscinet_graph
     MATCH (p IS Papers)-[cf IS contributed_from]->(inst IS Affiliations)
-    WHERE inst.productivity>1000
     COLUMNS(
         p.paperid          AS paperid,
         inst.institutionid AS institutionid

@@ -14,7 +14,7 @@ INNER JOIN PaperReferences r1
 
 INNER JOIN Papers ref
     ON r1.cited_paperid = ref.paperid
-   AND ref.citation_count < 80
+   AND ref.citation_count < 100
 
 
 /* ===== Newsfeed ===== */
@@ -44,4 +44,4 @@ LEFT JOIN link_patents lp
 
 
 WHERE
-    p.paperid = 'W4211259235';
+    p.paperid = 'W2988480377';

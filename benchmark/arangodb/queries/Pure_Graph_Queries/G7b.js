@@ -1,20 +1,26 @@
-var cursor = db._query(`
-LET paths = (
-  FOR p5 IN 1..1 OUTBOUND "Papers/W2122344208" PaperReferences
-    FOR p6 IN 1..1 OUTBOUND p5 PaperReferences
-      FOR p3 IN 1..1 OUTBOUND p6 PaperReferences
-        FILTER p3.citation_count < 80
-        RETURN p3
-)
-LET fields = (
-  FOR p3 IN paths
-    FOR field IN 1..1 OUTBOUND p3 PaperFields
-      RETURN field.fieldid
-)
+const cursor = db._query(`
+LET startDoc = DOCUMENT("Papers/W2122344208")
+
+FOR v1 IN 1..1 OUTBOUND startDoc PaperReferences
+    FOR v2 IN 1..1 OUTBOUND v1 PaperReferences
+      FOR ref IN 1..1 OUTBOUND v2 PaperReferences
+        FILTER ref.citation_count != null AND ref.citation_count < 200
+
+        LET pfs = (
+          FOR f IN 1..1 OUTBOUND ref PaperFields
+          RETURN f.fieldid
+        )
+        FOR pf IN (LENGTH(pfs) > 0 ? pfs : [null])
+          COLLECT AGGREGATE
+            minRef = MIN(ref.paperid),
+            fieldid = MIN(pf)
+
 RETURN {
-  p3: MIN(paths[*].paperid),
-  fieldid: MIN(fields)
+  minRef,
+  fieldid
 }
-`)
-var result = cursor.toArray();
-print(JSON.stringify(result));
+`, {}, { profile: 2, cache: false });
+while (cursor.hasNext()) {
+  cursor.next();
+}
+print(JSON.stringify(cursor.getExtra(), null, 2));

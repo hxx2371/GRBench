@@ -1,20 +1,28 @@
 SELECT
-    MIN(ref.ref_paper_id::text),
-    MIN(nsf.award_id::text)
+    MIN(ref.ref_paper_id),
+    MIN(nsf.award_id)
 FROM
+GRAPH_TABLE(
+    sciscinet_graph
+     MATCH (p4 IS Papers)-[r1 IS PaperReferences]->(ref IS Papers)
+    WHERE p4.paperid LIKE 'W301974%'
+      AND p4.citation_count <=25
+    COLUMNS(
+        p4.paperid AS paper_id,
+        ref.paperid AS ref_paper_id
+    )
+) ref
 
-cypher('sciscinet_graph', $$
-    MATCH (p4:Papers)-[:PaperReferences]->(ref:Papers)
-    WHERE p4.paperid STARTS WITH 'W423590139'
-      AND toInteger(p4.citation_count) =1
-    RETURN p4.paperid, ref.paperid
-$$) AS ref(paper_id agtype, ref_paper_id agtype)
+LEFT JOIN GRAPH_TABLE(
+    sciscinet_graph
+    MATCH
+        (p2 IS Papers)
+            -[ln IS Link_NSF]->
+        (n IS NSF_Metadata)
 
-LEFT JOIN
-
-cypher('sciscinet_graph', $$
-    MATCH (p2:Papers)-[:Link_NSF]->(n:NSF_Metadata)
-    RETURN p2.paperid, n.award_id, n.type_crossref
-$$) AS nsf(paper_id agtype, award_id agtype, funder_name agtype)
-
-ON ref.paper_id::text = nsf.paper_id::text;
+    COLUMNS(
+        p2.paperid            AS paper_id,
+        n.award_id            AS award_id
+    )
+) nsf
+ON ref.paper_id = nsf.paper_id;

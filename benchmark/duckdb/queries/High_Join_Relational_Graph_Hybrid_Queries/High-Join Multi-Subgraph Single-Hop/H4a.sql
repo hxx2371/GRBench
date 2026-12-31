@@ -8,8 +8,8 @@ FROM
 GRAPH_TABLE(
     sciscinet_graph
     MATCH (p IS Papers)-[r1 IS PaperReferences]->(ref IS Papers)
-    WHERE p.paperid='W4211259235'
-      AND ref.citation_count<150
+     WHERE p.paperid='W2006679046'
+      AND ref.citation_count<200
     COLUMNS (
         p.paperid  AS paperid,
         ref.paperid AS ref_paperid,
@@ -34,3 +34,6 @@ LEFT JOIN link_nobellaureates ln
   ON g_ref.paperid  = ln.paperid
 LEFT JOIN author_details ad
   ON g_ap.authorid = ad.authorid;
+
+
+
