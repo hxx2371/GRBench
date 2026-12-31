@@ -91,4 +91,3 @@ node_modules/
 .idea/
 .vscode/
 *~
-benchmark/result/
